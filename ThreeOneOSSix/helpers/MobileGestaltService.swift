@@ -71,18 +71,6 @@ enum MobileGestaltService {
     private static let bootChimeKey = "QHxt+hGLaBPbQJbXiUJX3w"
     private static let subtypeKey = "ArtworkDeviceSubType"
     private static let artworkNameKey = "ArtworkDeviceProductDescription"
-    private static let udidKey = "LBJfwOEzExRxzlAnSuI7eg"
-
-    /// Compass-fork addition: read the device's UDID from the gestalt CacheExtra
-    /// slot. Used only for license-attestation display fingerprinting in the
-    /// Byte auth flow — not a replacement for identifierForVendor in app logic.
-    static func readUDID() -> String? {
-        guard let root = try? readRoot(),
-              let cacheExtra = root[cacheExtraKey] as? [String: Any],
-              let udid = cacheExtra[udidKey] as? String,
-              !udid.isEmpty else { return nil }
-        return udid
-    }
 
     /// The legacy safe-subset editor writes invented CacheExtra keys and the
     /// display subtype — both are boot-loop primitives. It is no longer

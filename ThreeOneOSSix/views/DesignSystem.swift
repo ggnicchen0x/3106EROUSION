@@ -1,6 +1,7 @@
 import SwiftUI
 
 enum AppTheme {
+    // Compass palette: red accent on black, cards in a near-black grey.
     static let accent = Color(red: 230/255, green: 57/255, blue: 70/255)
     static let statusGreen = Color(red: 34/255, green: 197/255, blue: 94/255)
     static let cardFill = Color(white: 0.065)
@@ -51,34 +52,6 @@ struct AppCardBackground: ViewModifier {
 extension View {
     func appCardBackground(cornerRadius: CGFloat = 14) -> some View {
         modifier(AppCardBackground(cornerRadius: cornerRadius))
-    }
-}
-
-struct AccentBarCard: View {
-    var cornerRadius: CGFloat = 14
-    var barColor: Color = AppTheme.accent
-
-    var body: some View {
-        ZStack(alignment: .leading) {
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .fill(AppTheme.cardFill)
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [Color.white.opacity(AppTheme.cardGradientOpacity), Color.clear],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .strokeBorder(Color.white.opacity(AppTheme.cardBorderOpacity), lineWidth: 0.5)
-            HStack(spacing: 0) {
-                barColor
-                    .frame(width: 3.5)
-                Spacer()
-            }
-            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-        }
     }
 }
 
@@ -181,13 +154,3 @@ struct AppLogo: View {
         .accessibilityHidden(true)
     }
 }
-
-enum CompassDirection {
-    static func cardinalName(for deg: Double) -> String {
-        let dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
-        let normalized = (deg.truncatingRemainder(dividingBy: 360) + 360).truncatingRemainder(dividingBy: 360)
-        let idx = Int((normalized + 22.5) / 45) % 8
-        return dirs[idx]
-    }
-}
-

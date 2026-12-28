@@ -1,17 +1,26 @@
 import SwiftUI
 
-struct ByteSplashView: View {
+/// Launch splash in the Compass style: a progress ring around the app mark,
+/// the title block, then a loading row. The ring fills over the hold time and
+/// `onFinish` fires once it completes, so the caller can drop the overlay.
+struct CompassSplashView: View {
+    @Environment(\.appLanguage) private var language
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var progress: CGFloat = 0
     @State private var logoScale: CGFloat = 0.8
     @State private var logoOpacity: Double = 0
     @State private var textOpacity: Double = 0
     @State private var loadingOpacity: Double = 0
 
-    private let accentColor = AppTheme.accent
+    var onFinish: () -> Void
+
+    /// Total time on screen. Matches the ring's fill duration plus its delay.
+    private let holdNanoseconds: UInt64 = 3_300_000_000
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            AppTheme.pageBackground
+                .ignoresSafeArea()
 
             GeometryReader { geo in
                 let logoSide = min(geo.size.width * 0.35, 140.0)
@@ -29,7 +38,7 @@ struct ByteSplashView: View {
                         Circle()
                             .trim(from: 0, to: progress)
                             .stroke(
-                                accentColor,
+                                AppTheme.accent,
                                 style: StrokeStyle(lineWidth: 6, lineCap: .round)
                             )
                             .frame(width: logoSide, height: logoSide)
@@ -50,7 +59,7 @@ struct ByteSplashView: View {
                     .scaleEffect(logoScale)
                     .opacity(logoOpacity)
 
-                    Text("Compass")
+                    Text("3106")
                         .font(.title2.weight(.bold))
                         .foregroundStyle(.white)
                         .padding(.top, 20)
@@ -62,25 +71,13 @@ struct ByteSplashView: View {
                         .padding(.top, 4)
                         .opacity(textOpacity)
 
-                    VStack(spacing: 2) {
-                        Text("by")
-                            .font(.caption2.weight(.medium))
-                            .foregroundStyle(Color.white.opacity(0.35))
-                            .tracking(1.5)
-                        Text("Nicchen")
-                            .font(.system(size: 15, weight: .semibold, design: .rounded))
-                            .foregroundStyle(Color.white.opacity(0.85))
-                    }
-                    .padding(.top, 14)
-                    .opacity(textOpacity)
-
                     Spacer()
 
                     HStack(spacing: 8) {
                         ProgressView()
                             .tint(Color.white.opacity(0.5))
                             .scaleEffect(0.8)
-                        Text("Loading")
+                        Text(language.text("splash.loading"))
                             .font(.subheadline)
                             .foregroundStyle(Color.white.opacity(0.4))
                     }
@@ -90,20 +87,34 @@ struct ByteSplashView: View {
                 .frame(maxWidth: .infinity)
             }
         }
-        .onAppear {
-            withAnimation(.easeOut(duration: 0.5)) {
-                logoScale = 1.0
-                logoOpacity = 1.0
-            }
-            withAnimation(.easeOut(duration: 0.6).delay(0.3)) {
-                textOpacity = 1.0
-            }
-            withAnimation(.easeOut(duration: 0.4).delay(0.5)) {
-                loadingOpacity = 1.0
-            }
-            withAnimation(.easeInOut(duration: 3.0).delay(0.3)) {
-                progress = 0.78
-            }
+        .onAppear(perform: startEntrance)
+        .task {
+            try? await Task.sleep(nanoseconds: holdNanoseconds)
+            onFinish()
+        }
+    }
+
+    private func startEntrance() {
+        guard !reduceMotion else {
+            logoScale = 1
+            logoOpacity = 1
+            textOpacity = 1
+            loadingOpacity = 1
+            progress = 1
+            return
+        }
+        withAnimation(.easeOut(duration: 0.5)) {
+            logoScale = 1
+            logoOpacity = 1
+        }
+        withAnimation(.easeOut(duration: 0.6).delay(0.3)) {
+            textOpacity = 1
+        }
+        withAnimation(.easeOut(duration: 0.4).delay(0.5)) {
+            loadingOpacity = 1
+        }
+        withAnimation(.easeInOut(duration: 2.6).delay(0.3)) {
+            progress = 1
         }
     }
 }

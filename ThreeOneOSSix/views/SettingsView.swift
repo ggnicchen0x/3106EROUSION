@@ -5,10 +5,12 @@ struct SettingsView: View {
     @Environment(\.appLanguage) private var language
     @EnvironmentObject private var appState: AppState
     @AppStorage(AppLanguage.storageKey) private var languageCode = AppLanguage.english.rawValue
+    // Mirrors SoundEffects.isEnabled so the effect player reads one source of
+    // truth (UserDefaults) while the toggle gets @AppStorage semantics.
     @AppStorage("sound.effects.enabled") private var soundEffectsEnabled = true
+    // Gates high-risk experimental flows (Siri AI experimental mode) behind
+    // an explicit opt-in; the flows stay hidden until this is on.
     @AppStorage(FeatureVisibility.developerModeStorageKey) private var experimentalFeaturesEnabled = false
-    @AppStorage("compass.unlock_degree") private var unlockDegree: Int = 0
-    @State private var isLoggedIn = ByteAuthService.shared.isLoggedIn
     @State private var updateStatus: String?
     @State private var updateURL: URL?
     @State private var isCheckingUpdate = false
@@ -18,16 +20,22 @@ struct SettingsView: View {
         updateStatus = nil
         updateURL = nil
         Task {
+            // Manual check uses the outcome-bearing probe: "already latest"
+            // and "the probe itself failed" must not collapse into one line.
             let outcome = await AppUpdateChecker.checkWithOutcome()
             await MainActor.run {
                 isCheckingUpdate = false
                 switch outcome {
                 case .updateAvailable(let offer):
                     updateStatus = language.text("settings.update_new", offer.version)
+                    // Prefer the IPA the manifest pins; fall back to the page.
                     updateURL = offer.downloadURL ?? offer.url
                 case .upToDate:
                     updateStatus = language.text("settings.update_latest")
                 case .failure(let reason):
+                    // A blocked API (403 / rate limit) must not leave the
+                    // user without an entry point: the releases page and the
+                    // static manifest stay reachable when the API does not.
                     updateURL = AppUpdateChecker.fallbackURL
                     switch reason {
                     case .offline:
@@ -52,7 +60,7 @@ struct SettingsView: View {
                         AppLogo()
 
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("Compass").font(.headline)
+                            Text("3106").font(.headline)
                             Text(language.text("common.version", appVersion))
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
@@ -62,6 +70,11 @@ struct SettingsView: View {
                 }
 
                 Section(language.text("settings.language")) {
+                    // Inline, not segmented: with four languages the segmented
+                    // control truncates "Tiếng Việt" to "Tiếng…" on a narrow
+                    // device. Inline renders one row per language under the
+                    // section header, which is also the platform idiom for a
+                    // list this long.
                     Picker(language.text("settings.language"), selection: $languageCode) {
                         ForEach(AppLanguage.allCases) { option in
                             Text(option.displayName).tag(option.rawValue)
@@ -101,6 +114,8 @@ struct SettingsView: View {
                             systemImage: "speaker.wave.2"
                         )
                     }
+                    // W5d: store-artwork fallback for icon-less migration
+                    // rows; off keeps the app fully offline.
                     Toggle(isOn: Binding(
                         get: { StoreIconFallbackService.isEnabled },
                         set: { StoreIconFallbackService.setEnabled($0) }
@@ -114,24 +129,6 @@ struct SettingsView: View {
                     Text(language.text("settings.sound_effects"))
                 } footer: {
                     Text(language.text("settings.sound_effects_footer"))
-                }
-
-                Section {
-                    HStack {
-                        Label("Unlock Degree", systemImage: "location.north.circle")
-                        Spacer()
-                        Picker("", selection: $unlockDegree) {
-                            ForEach(Array(stride(from: 0, through: 350, by: 10)), id: \.self) { deg in
-                                Text("\(deg)\u{00B0} \(cardinalName(for: Double(deg)))").tag(deg)
-                            }
-                        }
-                        .pickerStyle(.menu)
-                        .tint(.white)
-                    }
-                } header: {
-                    Text("Compass Lock")
-                } footer: {
-                    Text("Point your device to this heading to unlock the app. Default is 0\u{00B0} (North).")
                 }
 
                 Section {
@@ -225,11 +222,18 @@ struct SettingsView: View {
                         value: "\(ExploitSupportPolicy.verifiedIOS26BadQueryRange) · \(ExploitSupportPolicy.verifiedIOS26WorseQueryRange)"
                     )
                     LabeledContent("iOS 27", value: ExploitSupportPolicy.verifiedIOS27Range)
+                    // 27.3 is a separate row on purpose: its boundary is a
+                    // build number, not a version number, and folding it into
+                    // the row above would read as "all of 27.3 is supported".
                     LabeledContent(
                         "iOS 27.3",
                         value: ExploitSupportPolicy.ios27BuildGatedDisplayValue
                     )
                     if let reason = appState.unsupportedMessage {
+                        // The reason was computed at launch but never rendered
+                        // anywhere, so an unsupported device only ever saw a
+                        // red badge with no explanation. Show it here for every
+                        // unsupported case, not just iOS 18.
                         Text(reason)
                             .font(.footnote)
                             .foregroundStyle(.secondary)
@@ -239,27 +243,6 @@ struct SettingsView: View {
                     Text(language.text("settings.verified_versions"))
                 } footer: {
                     Text(language.text("settings.supported_versions_footer"))
-                }
-
-                if isLoggedIn {
-                    Section {
-                        Button(role: .destructive) {
-                            ByteAuthService.shared.logout()
-                            withAnimation(.easeInOut(duration: 0.3)) {
-                                isLoggedIn = false
-                            }
-                            NotificationCenter.default.post(name: .byteDidLogout, object: nil)
-                            dismiss()
-                        } label: {
-                            HStack {
-                                Spacer()
-                                Label("Logout", systemImage: "rectangle.portrait.and.arrow.right")
-                                    .font(.body.weight(.semibold))
-                                Spacer()
-                            }
-                            .foregroundStyle(AppTheme.accent)
-                        }
-                    }
                 }
 
                 Section(language.text("settings.github")) {
@@ -289,14 +272,14 @@ struct SettingsView: View {
         }
     }
 
-    private var appVersion: String { AppInfo.appVersion }
-
-    private func cardinalName(for deg: Double) -> String {
-        CompassDirection.cardinalName(for: deg)
+    private var appVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+            ?? "1.0"
     }
 
     private var appGroupStatus: String {
         guard SandboxAccess.needsWorseQuery else { return "—" }
         return SandboxAccess.appGroup ?? language.text("settings.app_group_missing")
     }
-}
+
+    }

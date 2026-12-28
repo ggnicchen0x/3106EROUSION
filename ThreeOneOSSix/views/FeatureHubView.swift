@@ -23,6 +23,12 @@ struct FeatureHubView: View {
                     searchResultsSection
                 } else {
                 Section {
+                    headerCard
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                }
+
+                Section {
                     LabeledContent(language.text("home.version"), value: appVersion)
                     LabeledContent(
                         language.text("home.backend"),
@@ -313,6 +319,16 @@ struct FeatureHubView: View {
                         )
                     }
 
+                    NavigationLink {
+                        CompassContactView()
+                    } label: {
+                        card(
+                            "home.card.contact",
+                            detail: "home.card.contact_detail",
+                            icon: "headphones"
+                        )
+                    }
+
                     RespringButton()
 
                     Button(action: onOpenSettings) {
@@ -329,6 +345,9 @@ struct FeatureHubView: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .background(AppTheme.pageBackground.ignoresSafeArea())
+            .listRowBackground(AppTheme.cardFill)
             .navigationTitle(language.text("tab.features"))
             .navigationBarTitleDisplayMode(.inline)
             .searchable(
@@ -421,6 +440,29 @@ struct FeatureHubView: View {
         } header: {
             Text(language.text("hub.search_results"))
         }
+    }
+
+    private var headerCard: some View {
+        HStack(spacing: 12) {
+            AppLogo(size: 46)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text("3106")
+                    .font(.callout.weight(.semibold))
+                Text(language.text("home.header_subtitle"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Spacer()
+
+            Text("v\(appVersion)")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity)
+        .appCardBackground()
     }
 
     private func card(

@@ -44,7 +44,7 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>3.2.13</string>
+	<string>3.2.14</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -56,19 +56,9 @@
 				<string>threeoneosfive</string>
 			</array>
 		</dict>
-		<dict>
-			<key>CFBundleURLName</key>
-			<string>com.qingtang.3106.compass-activate</string>
-			<key>CFBundleURLSchemes</key>
-			<array>
-				<string>compass</string>
-			</array>
-		</dict>
 	</array>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>3106 uses the compass heading on the Compass unlock screen only. Location is never sent off-device.</string>
 	<key>CFBundleVersion</key>
-	<string>42</string>
+	<string>43</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>

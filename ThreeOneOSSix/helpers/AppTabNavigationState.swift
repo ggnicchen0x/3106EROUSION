@@ -10,9 +10,6 @@ enum AppSection: Int, CaseIterable, Identifiable {
     case cleaner
     case wallpapers
     case backup
-    case cheats
-    case account
-    case support
 
     var id: Int { rawValue }
 }
@@ -29,9 +26,6 @@ extension AppSection {
         case .cleaner: return "tab.cleaner"
         case .wallpapers: return "tab.wallpapers"
         case .backup: return "tab.backup"
-        case .cheats: return "tab.cheats"
-        case .account: return "tab.account"
-        case .support: return "tab.support"
         }
     }
 
@@ -46,9 +40,6 @@ extension AppSection {
         case .cleaner: return "sparkles"
         case .wallpapers: return "photo.on.rectangle.angled"
         case .backup: return "externaldrive.badge.timemachine"
-        case .cheats: return "flame.fill"
-        case .account: return "person.crop.circle.fill"
-        case .support: return "lifepreserver"
         }
     }
 }
@@ -104,37 +95,22 @@ struct FeatureVisibility: Equatable {
     let selectedSections: [AppSection]
     let wallpapersSupported: Bool
     let developerModeEnabled: Bool
-    let isLoggedIn: Bool
-    let isMaintenanceActive: Bool
-    let isUpdateRequired: Bool
 
     init(
         selectedSections: [AppSection],
         wallpapersSupported: Bool,
-        developerModeEnabled: Bool,
-        isLoggedIn: Bool = true,
-        isMaintenanceActive: Bool = false,
-        isUpdateRequired: Bool = false
+        developerModeEnabled: Bool
     ) {
         self.selectedSections = selectedSections
         self.wallpapersSupported = wallpapersSupported
         self.developerModeEnabled = developerModeEnabled
-        self.isLoggedIn = isLoggedIn
-        self.isMaintenanceActive = isMaintenanceActive
-        self.isUpdateRequired = isUpdateRequired
     }
 
-    /// Compass fork tab bar. Home, Cheats and Account are always present;
-    /// Cleaner is slotted in between when logged in and no maintenance /
-    /// forced-update gate is active; Support is the degraded-mode fallback.
     var visibleSections: [AppSection] {
-        if isMaintenanceActive || isUpdateRequired {
-            return [.home, .support]
-        }
-        if !isLoggedIn {
-            return [.home, .cheats, .account]
-        }
-        return [.home, .cheats, .cleaner, .account]
+        // Fixed product shape: 功能 / 文件 / 搜索 / 清理 / 备份. Wallpapers,
+        // repository and patch entry points live inside the feature hub
+        // instead of the tab bar.
+        [.home, .files, .search, .cleaner, .backup]
     }
 
     func isVisible(_ section: AppSection) -> Bool {

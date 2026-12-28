@@ -1,22 +1,35 @@
 import SwiftUI
 
-struct ByteLoginView: View {
+/// License-key sign-in screen in the Compass style.
+///
+/// `onSubmit` receives the trimmed key and returns `nil` on success, or the
+/// message to show in the failure alert. The screen owns no auth logic, so the
+/// backend can be wired in without touching the layout.
+struct CompassLoginView: View {
+    @Environment(\.appLanguage) private var language
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var licenseKey = ""
     @State private var isLoading = false
     @State private var errorMessage: String?
     @State private var showError = false
-    @State private var keyFieldFocused = false
     @State private var logoScale: CGFloat = 0.8
     @State private var logoOpacity: Double = 0
     @State private var formOpacity: Double = 0
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var onLoginSuccess: () -> Void
+    var onSubmit: (String) async -> String?
+
+    private var trimmedKey: String {
+        licenseKey.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var canSubmit: Bool {
+        !trimmedKey.isEmpty && !isLoading
+    }
 
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                backgroundGradient
+                backgroundGlow
 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 0) {
@@ -39,31 +52,18 @@ struct ByteLoginView: View {
             }
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
-        .onAppear {
-            guard !reduceMotion else {
-                logoScale = 1
-                logoOpacity = 1
-                formOpacity = 1
-                return
-            }
-            withAnimation(.spring(response: 0.7, dampingFraction: 0.7).delay(0.1)) {
-                logoScale = 1
-                logoOpacity = 1
-            }
-            withAnimation(.easeOut(duration: 0.5).delay(0.3)) {
-                formOpacity = 1
-            }
-        }
-        .alert("Login Failed", isPresented: $showError) {
-            Button("OK", role: .cancel) {}
+        .onAppear(perform: startEntrance)
+        .alert(language.text("login.failed_title"), isPresented: $showError) {
+            Button(language.text("common.ok"), role: .cancel) {}
         } message: {
-            Text(errorMessage ?? "An unknown error occurred.")
+            Text(errorMessage ?? language.text("login.error_unknown"))
         }
     }
 
-    private var backgroundGradient: some View {
+    private var backgroundGlow: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            AppTheme.pageBackground
+                .ignoresSafeArea()
 
             RadialGradient(
                 colors: [
@@ -108,34 +108,18 @@ struct ByteLoginView: View {
                     )
                     .frame(width: 120, height: 120)
 
-                Group {
-                    if let icon = UIImage(named: "AppIcon60x60")
-                        ?? Bundle.main.path(forResource: "AppIcon60x60@2x", ofType: "png").flatMap(UIImage.init(contentsOfFile:))
-                        ?? UIImage(named: "AppIcon") {
-                        Image(uiImage: icon)
-                            .resizable()
-                            .scaledToFill()
-                    } else {
-                        Image(systemName: "shield.checkered")
-                            .font(.system(size: 32, weight: .bold))
-                            .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .background(AppTheme.accent)
-                    }
-                }
-                .frame(width: 72, height: 72)
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .shadow(color: AppTheme.accent.opacity(0.4), radius: 20, y: 8)
+                AppLogo(size: 72)
+                    .shadow(color: AppTheme.accent.opacity(0.4), radius: 20, y: 8)
             }
             .scaleEffect(logoScale)
             .opacity(logoOpacity)
 
             VStack(spacing: 6) {
-                Text("Compass")
+                Text("3106")
                     .font(.system(size: 28, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
 
-                Text("Authenticate to continue")
+                Text(language.text("login.subtitle"))
                     .font(.subheadline)
                     .foregroundStyle(.white.opacity(0.5))
             }
@@ -146,7 +130,7 @@ struct ByteLoginView: View {
     private var loginCard: some View {
         VStack(spacing: 20) {
             VStack(alignment: .leading, spacing: 8) {
-                Text("LICENSE KEY")
+                Text(language.text("login.key_label"))
                     .font(.caption.weight(.bold))
                     .foregroundStyle(.white.opacity(0.4))
                     .tracking(1.5)
@@ -155,14 +139,20 @@ struct ByteLoginView: View {
                     Image(systemName: "key.fill")
                         .font(.body)
                         .foregroundStyle(AppTheme.accent.opacity(0.7))
+                        .accessibilityHidden(true)
 
-                    TextField("", text: $licenseKey, prompt: Text("BYTE-XXXX-XXXX-XXXX").foregroundColor(.white.opacity(0.2)))
-                        .font(.body.monospaced())
-                        .foregroundStyle(.white)
-                        .textInputAutocapitalization(.characters)
-                        .autocorrectionDisabled()
-                        .submitLabel(.go)
-                        .onSubmit { performLogin() }
+                    TextField(
+                        "",
+                        text: $licenseKey,
+                        prompt: Text("XXXX-XXXX-XXXX-XXXX")
+                            .foregroundStyle(Color.white.opacity(0.2))
+                    )
+                    .font(.body.monospaced())
+                    .foregroundStyle(.white)
+                    .textInputAutocapitalization(.characters)
+                    .autocorrectionDisabled()
+                    .submitLabel(.go)
+                    .onSubmit(submit)
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 14)
@@ -173,7 +163,7 @@ struct ByteLoginView: View {
                 .overlay(
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .strokeBorder(
-                            licenseKey.isEmpty
+                            trimmedKey.isEmpty
                                 ? Color.white.opacity(0.08)
                                 : AppTheme.accent.opacity(0.4),
                             lineWidth: 1
@@ -181,7 +171,7 @@ struct ByteLoginView: View {
                 )
             }
 
-            Button(action: performLogin) {
+            Button(action: submit) {
                 HStack(spacing: 10) {
                     if isLoading {
                         ProgressView()
@@ -191,7 +181,9 @@ struct ByteLoginView: View {
                         Image(systemName: "arrow.right.circle.fill")
                             .font(.body.weight(.semibold))
                     }
-                    Text(isLoading ? "Authenticating..." : "Login")
+                    Text(isLoading
+                         ? language.text("login.button_busy")
+                         : language.text("login.button"))
                         .font(.body.weight(.bold))
                 }
                 .foregroundStyle(.white)
@@ -199,56 +191,59 @@ struct ByteLoginView: View {
                 .padding(.vertical, 16)
                 .background(
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(
-                            licenseKey.trimmingCharacters(in: .whitespaces).isEmpty
-                                ? AppTheme.accent.opacity(0.3)
-                                : AppTheme.accent
-                        )
+                        .fill(trimmedKey.isEmpty
+                              ? AppTheme.accent.opacity(0.3)
+                              : AppTheme.accent)
                 )
                 .shadow(color: AppTheme.accent.opacity(0.3), radius: 12, y: 6)
             }
-            .disabled(isLoading || licenseKey.trimmingCharacters(in: .whitespaces).isEmpty)
+            .disabled(!canSubmit)
         }
         .padding(24)
-        .background(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(Color.white.opacity(0.04))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.06), lineWidth: 0.5)
-        )
+        .appCardBackground(cornerRadius: 20)
         .opacity(formOpacity)
     }
 
     private var footerText: some View {
         VStack(spacing: 6) {
-            Text("Compass v\(appVersion)")
+            Text("v\(AppInfo.appVersion)")
                 .font(.caption2.weight(.medium))
                 .foregroundStyle(.white.opacity(0.25))
-            Text("Purchase keys from authorized resellers")
+            Text(language.text("login.footer"))
                 .font(.caption2)
                 .foregroundStyle(.white.opacity(0.15))
         }
         .opacity(formOpacity)
     }
 
-    private var appVersion: String { AppInfo.appVersion }
+    private func startEntrance() {
+        guard !reduceMotion else {
+            logoScale = 1
+            logoOpacity = 1
+            formOpacity = 1
+            return
+        }
+        withAnimation(.spring(response: 0.7, dampingFraction: 0.7).delay(0.1)) {
+            logoScale = 1
+            logoOpacity = 1
+        }
+        withAnimation(.easeOut(duration: 0.5).delay(0.3)) {
+            formOpacity = 1
+        }
+    }
 
-    private func performLogin() {
-        let key = licenseKey.trimmingCharacters(in: .whitespacesAndNewlines)
+    private func submit() {
+        let key = trimmedKey
         guard !key.isEmpty, !isLoading else { return }
         isLoading = true
         errorMessage = nil
 
         Task {
-            let result = await ByteAuthService.shared.login(licenseKey: key)
+            let failure = await onSubmit(key)
             await MainActor.run {
                 isLoading = false
-                if result.success {
-                    onLoginSuccess()
-                } else {
-                    errorMessage = result.error
+                if let failure {
+                    errorMessage = failure
                     showError = true
                 }
             }

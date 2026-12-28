@@ -14,25 +14,27 @@ struct ContentView: View {
     @State private var showUnlockSheet = false
     @StateObject private var scanCoordinator = ScanCoordinator()
     @EnvironmentObject private var appState: AppState
-    @State private var isLoggedIn = ByteAuthService.shared.isLoggedIn
-    @State private var showUpdateAlert = false
-    @State private var showMaintenanceAlert = false
-    @State private var alertUpdateVersion = ""
-    @State private var alertDownloadURL: URL?
-    @State private var alertMaintenanceMessage = ""
 
     init() {
 #if targetEnvironment(simulator)
         let arguments = ProcessInfo.processInfo.arguments
         let initialTab: Int
-        if arguments.contains("--simulate-cheats-tab") {
-            initialTab = AppSection.cheats.rawValue
-        } else if arguments.contains("--simulate-account-tab") {
-            initialTab = AppSection.account.rawValue
+        if arguments.contains("--simulate-new-tab")
+            || arguments.contains("--simulate-sources-tab")
+            || arguments.contains("--simulate-installed-tab")
+            || arguments.contains("--simulate-patch-tab")
+            || arguments.contains("--simulate-features-tab") {
+            initialTab = 0
+        } else if arguments.contains("--simulate-files-tab") {
+            initialTab = 4
+        } else if arguments.contains("--simulate-search-tab") {
+            initialTab = 5
         } else if arguments.contains("--simulate-cleaner-tab") {
-            initialTab = AppSection.cleaner.rawValue
+            initialTab = 6
+        } else if arguments.contains("--simulate-wallpaper-tab") {
+            initialTab = 7
         } else {
-            initialTab = AppSection.home.rawValue
+            initialTab = 0
         }
         _tabNavigation = State(initialValue: AppTabNavigationState(selectedTab: initialTab))
         _showSettings = State(
@@ -88,7 +90,15 @@ struct ContentView: View {
             }
         }
         .overlay(alignment: .top) {
+            // Kernel devices need a ran-once-per-launch unlock. The banner is
+            // top-aligned so it reads before any list content, and only shows
+            // while the chain has not succeeded — a settled failure stays
+            // visible through the Unlock screen rather than nagging here.
             if appState.needsUnlock {
+                // A NavigationLink here did nothing: this overlay lives
+                // outside the TabView / NavigationSplitView, so there is no
+                // navigation container to push into. The banner looked
+                // tappable and swallowed every tap (3.2.7–3.2.8-34 beta).
                 Button {
                     showUnlockSheet = true
                 } label: {
@@ -103,40 +113,6 @@ struct ContentView: View {
             NavigationStack {
                 UnlockView()
             }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .byteDidLogout)) { _ in
-            isLoggedIn = false
-            tabNavigation.reconcileSelection(with: featureVisibility)
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .byteUpdateRequired)) { notif in
-            if let ver = notif.userInfo?["version"] as? String {
-                alertUpdateVersion = ver
-                alertDownloadURL = (notif.userInfo?["url"] as? String).flatMap(URL.init(string:))
-                showUpdateAlert = true
-            }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .byteMaintenanceActive)) { notif in
-            if let msg = notif.userInfo?["message"] as? String {
-                alertMaintenanceMessage = msg
-                showMaintenanceAlert = true
-            }
-        }
-        .onChange(of: isLoggedIn) { _ in
-            tabNavigation.reconcileSelection(with: featureVisibility)
-        }
-        .alert("Update Required", isPresented: $showUpdateAlert) {
-            Button("Update") {
-                if let url = alertDownloadURL {
-                    UIApplication.shared.open(url)
-                }
-            }
-        } message: {
-            Text("New version detected v\(alertUpdateVersion)\n\nPlease update the application to the latest version.")
-        }
-        .alert("Maintenance", isPresented: $showMaintenanceAlert) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(alertMaintenanceMessage)
         }
         .patchStorePresentation(patchStore)
         .repositoryStorePresentation(repositoryStore, patchStore: patchStore)
@@ -182,7 +158,7 @@ struct ContentView: View {
                     )
                 }
             }
-            .navigationTitle("Compass")
+            .navigationTitle("3106")
             .navigationSplitViewColumnWidth(min: 210, ideal: 240, max: 300)
         } detail: {
             sectionContent(selectedVisibleSection)
@@ -195,7 +171,10 @@ struct ContentView: View {
     private func sectionContent(_ section: AppSection) -> some View {
         switch section {
         case .home:
-            CompassHomeView(
+            FeatureHubView(
+                onSelectTab: { section in
+                    tabNavigation.select(section.rawValue)
+                },
                 onOpenSettings: openSettings,
                 onOpenLogs: openLogs
             )
@@ -234,12 +213,6 @@ struct ContentView: View {
                 onOpenSettings: openSettings,
                 onOpenLogs: openLogs
             )
-        case .cheats:
-            FFCheatHubView(onOpenSettings: openSettings)
-        case .account:
-            FFAccountView(onOpenSettings: openSettings, onLaunchGame: openCheats)
-        case .support:
-            CompassSupportView()
         }
     }
 
@@ -259,14 +232,11 @@ struct ContentView: View {
 
     private var featureVisibility: FeatureVisibility {
         FeatureVisibility(
-            selectedSections: [.home, .cheats, .cleaner, .account],
+            selectedSections: [.home, .files, .search, .cleaner, .wallpapers],
             wallpapersSupported: WallpaperFeatureSupportPolicy.isSupported(
                 major: AppInfo.versionTuple.major
             ),
-            developerModeEnabled: true,
-            isLoggedIn: isLoggedIn,
-            isMaintenanceActive: false,
-            isUpdateRequired: false
+            developerModeEnabled: true
         )
     }
 
@@ -283,11 +253,6 @@ struct ContentView: View {
 
     private func openLogs() {
         showLogs = true
-    }
-
-    private func openCheats() {
-        isLoggedIn = ByteAuthService.shared.isLoggedIn
-        tabNavigation.select(AppSection.cheats.rawValue)
     }
 }
 
@@ -309,3 +274,4 @@ private struct CompactTabLabel: View {
         Text(title)
     }
 }
+

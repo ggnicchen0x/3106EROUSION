@@ -152,6 +152,9 @@
 		3105D24B /* WiFiShareConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105D14B; };
 		3105D24C /* WiFiShareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105D14C; };
 		3105D24D /* UnlockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105D14D; };
+		3106Z101 /* CompassSplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y101; };
+		3106Z102 /* CompassLoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y102; };
+		3106Z103 /* CompassContactView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y103; };
 		3105D24E /* UnlockBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105D14E; };
 		3106Q101 /* LaunchServicesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Q100; };
 		3105B214 /* PatchProjectModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105B114; };
@@ -276,17 +279,6 @@
 		3105A234 /* AppDataBrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105A105; };
 		3105A228 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 3105A120; };
 		3105A211 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3105A031; };
-		C76992D0DEB90E649D795DA3 /* ByteAuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA46D3028CD8BF26BF0B727B /* ByteAuthService.swift */; };
-		73D33A9D93138C90632E3183 /* CloudPatchService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67FD73EB2B09AA3BDE296099 /* CloudPatchService.swift */; };
-		8ECE688BF269BF3219338068 /* FFPatchCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCE2AE2162CA512EBA9C8E7E /* FFPatchCatalog.swift */; };
-		22D90C126689E07C38575E66 /* HeadingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A80AB8BAFD158B648A24C9A /* HeadingManager.swift */; };
-		A76D3365B1939EF9EFB03747 /* ByteLoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A6CE0A868A600A4DAA6473F /* ByteLoginView.swift */; };
-		7AC0C36C305EB862C0F2AAF1 /* ByteSplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB8052481F0AE6B59FB398FB /* ByteSplashView.swift */; };
-		AA9F485A82F639982741E5BC /* CompassHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3F5C8A9101764CA45DED96C /* CompassHomeView.swift */; };
-		0A38704F4A75330F62E34011 /* CompassLockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C2357E0B5441A63F9EBE65B /* CompassLockView.swift */; };
-		9DA3748BDF58C00146FA87D8 /* CompassSupportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 888FB7E85BFD2BFE47F36D38 /* CompassSupportView.swift */; };
-		77747D2B652A37821207E351 /* FFAccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A641FB83DCA99B55BB4837B /* FFAccountView.swift */; };
-		40D4407DE658E8AF97164B85 /* FFCheatHubView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D049AE473F8DE1E8C56C39B /* FFCheatHubView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -457,6 +449,9 @@
 		3105D14B /* WiFiShareConnection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WiFiShareConnection.swift; sourceTree = "<group>"; };
 		3105D14C /* WiFiShareView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WiFiShareView.swift; sourceTree = "<group>"; };
 		3105D14D /* UnlockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnlockView.swift; sourceTree = "<group>"; };
+		3106Y101 /* CompassSplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassSplashView.swift; sourceTree = "<group>"; };
+		3106Y102 /* CompassLoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassLoginView.swift; sourceTree = "<group>"; };
+		3106Y103 /* CompassContactView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassContactView.swift; sourceTree = "<group>"; };
 		3105D14E /* UnlockBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnlockBanner.swift; sourceTree = "<group>"; };
 		3106Q100 /* LaunchServicesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchServicesStore.swift; sourceTree = "<group>"; };
 		3105B114 /* PatchProjectModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PatchProjectModels.swift; sourceTree = "<group>"; };
@@ -583,17 +578,6 @@
 		3106S101 /* HexViewerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HexViewerView.swift; sourceTree = "<group>"; };
 		3106S102 /* PlistEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlistEditorView.swift; sourceTree = "<group>"; };
 		3106S103 /* FileInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileInfoView.swift; sourceTree = "<group>"; };
-		CA46D3028CD8BF26BF0B727B /* ByteAuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ByteAuthService.swift; sourceTree = "<group>"; };
-		67FD73EB2B09AA3BDE296099 /* CloudPatchService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudPatchService.swift; sourceTree = "<group>"; };
-		DCE2AE2162CA512EBA9C8E7E /* FFPatchCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FFPatchCatalog.swift; sourceTree = "<group>"; };
-		0A80AB8BAFD158B648A24C9A /* HeadingManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeadingManager.swift; sourceTree = "<group>"; };
-		6A6CE0A868A600A4DAA6473F /* ByteLoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ByteLoginView.swift; sourceTree = "<group>"; };
-		DB8052481F0AE6B59FB398FB /* ByteSplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ByteSplashView.swift; sourceTree = "<group>"; };
-		A3F5C8A9101764CA45DED96C /* CompassHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassHomeView.swift; sourceTree = "<group>"; };
-		7C2357E0B5441A63F9EBE65B /* CompassLockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassLockView.swift; sourceTree = "<group>"; };
-		888FB7E85BFD2BFE47F36D38 /* CompassSupportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassSupportView.swift; sourceTree = "<group>"; };
-		0A641FB83DCA99B55BB4837B /* FFAccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FFAccountView.swift; sourceTree = "<group>"; };
-		2D049AE473F8DE1E8C56C39B /* FFCheatHubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FFCheatHubView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -967,13 +951,9 @@
 				3105D14C /* WiFiShareView.swift */,
 				3105D14D /* UnlockView.swift */,
 				3105D14E /* UnlockBanner.swift */,
-				6A6CE0A868A600A4DAA6473F /* ByteLoginView.swift */,
-				DB8052481F0AE6B59FB398FB /* ByteSplashView.swift */,
-				A3F5C8A9101764CA45DED96C /* CompassHomeView.swift */,
-				7C2357E0B5441A63F9EBE65B /* CompassLockView.swift */,
-				888FB7E85BFD2BFE47F36D38 /* CompassSupportView.swift */,
-				0A641FB83DCA99B55BB4837B /* FFAccountView.swift */,
-				2D049AE473F8DE1E8C56C39B /* FFCheatHubView.swift */,
+				3106Y101 /* CompassSplashView.swift */,
+				3106Y102 /* CompassLoginView.swift */,
+				3106Y103 /* CompassContactView.swift */,
 			);
 			path = views;
 			sourceTree = "<group>";
@@ -1099,10 +1079,6 @@
 				3106M100 /* MobileGestaltService.swift */,
 				3106M102 /* KeypadThemeService.swift */,
 				3106C100 /* CrashLogCleaner.swift */,
-				CA46D3028CD8BF26BF0B727B /* ByteAuthService.swift */,
-				67FD73EB2B09AA3BDE296099 /* CloudPatchService.swift */,
-				DCE2AE2162CA512EBA9C8E7E /* FFPatchCatalog.swift */,
-				0A80AB8BAFD158B648A24C9A /* HeadingManager.swift */,
 			);
 			path = helpers;
 			sourceTree = "<group>";
@@ -1445,18 +1421,10 @@
 				3105D24B,
 				3105D24C,
 				3105D24D,
+				3106Z101,
+				3106Z102,
+				3106Z103,
 				3105D24E,
-				C76992D0DEB90E649D795DA3 /* ByteAuthService.swift in Sources */,
-				73D33A9D93138C90632E3183 /* CloudPatchService.swift in Sources */,
-				8ECE688BF269BF3219338068 /* FFPatchCatalog.swift in Sources */,
-				22D90C126689E07C38575E66 /* HeadingManager.swift in Sources */,
-				A76D3365B1939EF9EFB03747 /* ByteLoginView.swift in Sources */,
-				7AC0C36C305EB862C0F2AAF1 /* ByteSplashView.swift in Sources */,
-				AA9F485A82F639982741E5BC /* CompassHomeView.swift in Sources */,
-				0A38704F4A75330F62E34011 /* CompassLockView.swift in Sources */,
-				9DA3748BDF58C00146FA87D8 /* CompassSupportView.swift in Sources */,
-				77747D2B652A37821207E351 /* FFAccountView.swift in Sources */,
-				40D4407DE658E8AF97164B85 /* FFCheatHubView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1484,7 +1452,7 @@
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CODE_SIGN_ENTITLEMENTS = "ThreeOneOSSix/ThreeOneOSSix.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 42;
+				CURRENT_PROJECT_VERSION = 43;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -1500,7 +1468,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.2.13;
+				MARKETING_VERSION = 3.2.14;
 				OTHER_LDFLAGS = "-lz";
 				PRODUCT_BUNDLE_IDENTIFIER = com.qingtang.3106;
 				PRODUCT_NAME = 3106;
@@ -1518,7 +1486,7 @@
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CODE_SIGN_ENTITLEMENTS = "ThreeOneOSSix/ThreeOneOSSix.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 42;
+				CURRENT_PROJECT_VERSION = 43;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -1534,7 +1502,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.2.13;
+				MARKETING_VERSION = 3.2.14;
 				OTHER_LDFLAGS = "-lz";
 				PRODUCT_BUNDLE_IDENTIFIER = com.qingtang.3106;
 				PRODUCT_NAME = 3106;

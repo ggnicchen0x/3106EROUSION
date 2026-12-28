@@ -11,23 +11,27 @@ struct ThreeOneOSSixApp: App {
     @StateObject private var migrationTaskCenter = MigrationTaskCenter()
     @AppStorage(AppLanguage.storageKey) private var languageCode = AppLanguage.english.rawValue
     @State private var showOnboarding = OnboardingStore.shouldShow()
+    @State private var showSplash = true
     @State private var showAttribution = false
     @State private var updateOffer: AppUpdateChecker.Offer?
     @State private var configImportError: String?
-    @State private var showSplash = true
-    @State private var compassLocked = true
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init() {
+        // Seed the UI language before the first view body runs. `@AppStorage`
+        // reads UserDefaults on every access, so a write here is visible to
+        // the first render. A stored value always wins — see seedIfNeeded.
         LanguageResolver.seedIfNeeded()
         setupLogCapture()
         let appVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
         let appBuild = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
         let cpu = DeviceCPU.cpuFamily.map { String(format: "0x%X", $0) } ?? "unknown"
-        log("app: Compass \(appVersion) (\(appBuild)) launching — iOS \(AppInfo.osVersion) (\(AppInfo.osBuild)) \(AppInfo.machineName) cpu=\(cpu)")
+        log("app: 3106 \(appVersion) (\(appBuild)) launching — iOS \(AppInfo.osVersion) (\(AppInfo.osBuild)) \(AppInfo.machineName) cpu=\(cpu)")
         SandboxAccess.prepare()
         TempSpaceRegistry.purgeExpired()
+        // Register MG compatibility hooks synchronously before replaying any
+        // interrupted write journals so .gestalt journals are verified.
         MobileGestaltService.registerSafetyIntegrations()
         DispatchQueue.global(qos: .utility).async {
             BackupCenter.shared.recoverPendingJournals()
@@ -50,6 +54,9 @@ struct ThreeOneOSSixApp: App {
         }
     }
 
+    /// GestaltX #133: a share extension may drop packages into the App Group
+    /// inbox without delivering an onOpenURL callback. Read whichever App
+    /// Group the side-loaded build was actually signed with.
     private func importSharedConfigPackages() {
         guard let group = SandboxAccess.appGroup,
               let inbox = FileManager.default
@@ -74,6 +81,8 @@ struct ThreeOneOSSixApp: App {
         }
     }
 
+    /// Foreground-switch variant: 30-minute throttle lives in the checker
+    /// (persisted), so repeated quick app switches cost nothing.
     private func checkForUpdateThrottled() {
         Task {
             guard let offer = await AppUpdateChecker.throttledForegroundCheck() else { return }
@@ -81,76 +90,52 @@ struct ThreeOneOSSixApp: App {
         }
     }
 
-    private func refreshByteSession() {
-        guard ByteAuthService.shared.isLoggedIn else { return }
-        if ByteAuthService.shared.isExpired {
-            ByteAuthService.shared.logout()
-            NotificationCenter.default.post(
-                name: .byteDidLogout,
-                object: nil,
-                userInfo: ["reason": "Your license has expired."]
-            )
-        } else {
-            ByteAuthService.shared.startHeartbeat()
-        }
-    }
-
     var body: some Scene {
         WindowGroup {
             ZStack {
-                if compassLocked {
-                    CompassLockView {
-                        waitForSandboxAccess {
-                            withAnimation(.easeInOut(duration: 0.4)) {
-                                compassLocked = false
-                            }
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) {
-                                withAnimation(.easeInOut(duration: 0.4)) {
-                                    showSplash = false
-                                }
-                            }
+                ContentView()
+                    .environmentObject(appState)
+                    .environmentObject(patchDraftCoordinator)
+                    .environmentObject(fileOperationCoordinator)
+                    .environmentObject(patchStore)
+                    .environmentObject(repositoryStore)
+                    .environmentObject(migrationTaskCenter)
+                    .environment(\.appLanguage, language)
+                    .environment(\.locale, language.locale)
+                    .opacity(showOnboarding ? 0 : 1)
+                    .allowsHitTesting(!showOnboarding)
+
+                if showSplash {
+                    CompassSplashView {
+                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.4)) {
+                            showSplash = false
                         }
                     }
                     .transition(.opacity)
                     .zIndex(2)
-                } else if showSplash {
-                    ByteSplashView()
-                        .transition(.opacity)
-                        .zIndex(1.5)
-                } else {
-                    ContentView()
-                        .environmentObject(appState)
-                        .environmentObject(patchDraftCoordinator)
-                        .environmentObject(fileOperationCoordinator)
-                        .environmentObject(patchStore)
-                        .environmentObject(repositoryStore)
-                        .environmentObject(migrationTaskCenter)
-                        .environment(\.appLanguage, language)
-                        .environment(\.locale, language.locale)
-                        .opacity(showOnboarding ? 0 : 1)
-                        .allowsHitTesting(!showOnboarding)
+                }
 
-                    if showOnboarding {
-                        OnboardingView {
-                            OnboardingStore.markCompleted()
-                            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.24)) {
-                                showOnboarding = false
-                            }
-                            appState.detectSupport()
-                            checkForUpdate()
+                if showOnboarding {
+                    OnboardingView {
+                        OnboardingStore.markCompleted()
+                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.24)) {
+                            showOnboarding = false
                         }
-                        .environment(\.appLanguage, language)
-                        .environment(\.locale, language.locale)
-                        .transition(
-                            reduceMotion
-                                ? .opacity
-                                : .opacity.combined(with: .scale(scale: 0.98))
-                        )
-                        .zIndex(1)
+                        appState.detectSupport()
+                        checkForUpdate()
                     }
+                    .environment(\.appLanguage, language)
+                    .environment(\.locale, language.locale)
+                    .transition(
+                        reduceMotion
+                            ? .opacity
+                            : .opacity.combined(with: .scale(scale: 0.98))
+                    )
+                    .zIndex(1)
                 }
             }
-            .displayIdentityAttribution(isPresented: $showAttribution, enabled: !showOnboarding && !compassLocked && !showSplash)
+            .displayIdentityAttribution(isPresented: $showAttribution, enabled: !showOnboarding)
+            .preferredColorScheme(.dark)
             .sheet(isPresented: $showAttribution) {
                 DisplayAttributionSheet()
             }
@@ -172,37 +157,33 @@ struct ThreeOneOSSixApp: App {
                     title: Text(language.text("update.title")),
                     message: Text(language.text("update.message", offer.version) + "\n" + language.text("update.current", AppInfo.appVersion)),
                     primaryButton: .default(Text(language.text("update.agree"))) {
+                        // Straight to the IPA when the manifest pins one;
+                        // the release page is the fallback.
                         UIApplication.shared.open(offer.downloadURL ?? offer.url)
                     },
                     secondaryButton: .cancel(Text(language.text("common.cancel"))) {}
                 )
             }
             .onAppear {
-                appState.detectSupport()
-                migrationTaskCenter.refreshPendingResumes()
-                importSharedConfigPackages()
-                refreshByteSession()
-                if !showOnboarding && !compassLocked {
+                if !showOnboarding {
+                    appState.detectSupport()
                     checkForUpdate()
                 }
+                migrationTaskCenter.refreshPendingResumes()
+                importSharedConfigPackages()
             }
             .onChange(of: scenePhase) { phase in
-                if phase == .active {
-                    guard !showOnboarding, !compassLocked else { return }
-                    appState.detectSupport()
-                    checkForUpdateThrottled()
-                    refreshByteSession()
-                } else if phase == .background {
-                    ByteAuthService.shared.stopHeartbeat()
-                }
+                guard phase == .active, !showOnboarding else { return }
+                appState.detectSupport()
+                // 3.2.4: also probe for updates on foreground switches —
+                // the cold-start check alone misses releases published
+                // while the app idles in the background. Throttled to one
+                // probe per 30 minutes; failures stay silent here.
+                checkForUpdateThrottled()
             }
             .onOpenURL { url in
-                if url.scheme == "compass" || url.scheme == "threeoneossix" {
-                    if url.host == "activate" || url.path.contains("activate") {
-                        ByteAuthService.shared.handleActivationURL(url)
-                        return
-                    }
-                }
+                // Config backup packages (.3106cfg) route to the migration
+                // importer; everything else stays on the patch-package path.
                 if url.isFileURL,
                    url.pathExtension.lowercased() == MigrationConfigBackupService.packageExtension {
                     importConfigPackage(at: url)
@@ -212,22 +193,15 @@ struct ThreeOneOSSixApp: App {
             }
         }
     }
-
-    private func waitForSandboxAccess(then completion: @escaping () -> Void) {
-        if appState.exploitStatus.isSuccess || appState.exploitStatus.isFailed || appState.unsupportedMessage != nil {
-            completion()
-            return
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-            waitForSandboxAccess(then: completion)
-        }
-    }
 }
 
 class AppState: ObservableObject {
     @Published var exploitStatus: ExploitStatus = .notStarted
     @Published var unsupportedMessage: String?
 
+    /// Same storage key as the `@AppStorage` in `ThreeOneOSSixApp`. AppState
+    /// is a plain class, so it cannot read the struct's property directly —
+    /// it resolves the language from the shared defaults instead.
     private var language: AppLanguage {
         AppLanguage(rawValue: UserDefaults.standard.string(forKey: AppLanguage.storageKey) ?? "")
             ?? .english
@@ -246,6 +220,9 @@ class AppState: ObservableObject {
 
     var isSupported: Bool { unsupportedMessage == nil }
 
+    /// True when kernel-chain unlock must not be offered or repeated: either a
+    /// previous dirty run requires a device reboot, or this exact build/SoC is
+    /// not in the verified kernel-offset allowlist.
     var kernelChainRetryBlocked: Bool {
         if KernelExploit.requiresRebootBeforeRetry { return true }
         let v = AppInfo.versionTuple
@@ -278,6 +255,9 @@ class AppState: ObservableObject {
 #endif
 
         if !supported {
+            // The explanation lives in RejectionReason so onboarding can show
+            // the identical copy without a second hand-maintained copy drifting
+            // the moment a version boundary moves.
             if let reason = RejectionReason.make(
                 major: v.major,
                 minor: v.minor,
@@ -307,6 +287,11 @@ class AppState: ObservableObject {
         autoRunKernelExploitIfNeeded()
     }
 
+    /// 3.2.6 ran the chain at launch; 3.2.7 moved it behind a banner whose
+    /// NavigationLink could not navigate, so many users never ran it at all
+    /// (the 3.2.8-34 beta log contains no `app: running …` line). Auto-run is
+    /// back for the kernel backend only: once per launch, never after a
+    /// settled failure (a tap on the banner still retries).
     private var autoRunAttempted = false
 
     private func autoRunKernelExploitIfNeeded() {
@@ -321,6 +306,10 @@ class AppState: ObservableObject {
         runKernelExploitIfNeeded()
     }
 
+    /// True when the app should offer the Unlock screen: a kernel backend that
+    /// has not succeeded yet. Deliberately excludes a settled failure — retrying
+    /// automatically after a failure would recreate the silent loop this change
+    /// removed. The user re-opens Unlock explicitly to try again.
     var needsUnlock: Bool {
         ExploitSupportPolicy.requiresExplicitUnlock(
             isKernelBackend: SandboxAccess.backend == .kernel,
@@ -331,6 +320,8 @@ class AppState: ObservableObject {
     private func refreshKernelExploitStatus() {
         guard !kernelExploitRunning else { return }
 
+        // iOS < 26: kernel R/W success persists (no sandbox probe)
+        // iOS >= 26: verify full sandbox escape is still active
         if KernelExploit.requiresSandboxEscape {
             if KernelExploit.hasSandboxAccess() {
                 if !exploitStatus.isSuccess {
@@ -350,6 +341,9 @@ class AppState: ObservableObject {
             log("kexploit: retry refused — dirty kernel lockout active until device reboot")
             return
         }
+        // A tap is an explicit retry. The old `!exploitStatus.isFailed` guard
+        // silently swallowed every tap after a failure while the orange banner
+        // kept asking the user to tap — the 3.2.7 no-op on iOS 17.5.1.
         guard ExploitRetryPolicy.canStart(
             isRunning: kernelExploitRunning,
             isSuccess: exploitStatus.isSuccess
