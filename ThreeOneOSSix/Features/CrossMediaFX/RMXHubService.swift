@@ -447,7 +447,7 @@ enum RMXHubService {
                 data,
                 to: targetURL,
                 feature: .file,
-                reason: "3106 AppGroup routing rule injection",
+                reason: "Compass AppGroup routing rule injection",
                 atomicReplace: false
             )
             _ = chmod(targetURL.path, 0o644)

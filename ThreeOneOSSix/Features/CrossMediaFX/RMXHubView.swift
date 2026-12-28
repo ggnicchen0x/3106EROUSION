@@ -21,7 +21,7 @@ struct RMXAppGroupHubView: View {
     @State private var selectedGroupPath: String?
 
     @State private var ruleFormat: RMXRuleFormat = .surgeModule
-    @State private var moduleName = "3106"
+    @State private var moduleName = "Compass"
     @State private var policyName = "PROXY"
     @State private var extraDomainsText = ""
     @State private var showPreview = false
@@ -347,8 +347,8 @@ struct RMXAppGroupHubView: View {
     }
 
     private func syncModuleNameSuggestionIfNeeded() {
-        if moduleName == "3106" || moduleName.isEmpty {
-            moduleName = "3106"
+        if moduleName == "Compass" || moduleName.isEmpty {
+            moduleName = "Compass"
         }
     }
 
@@ -385,7 +385,7 @@ struct RMXAppGroupHubView: View {
         }
         let content = ruleContent
         let format = ruleFormat
-        let name = RMXHubCore.sanitizeModuleName(moduleName.isEmpty ? "3106" : moduleName, maxLength: 50)
+        let name = RMXHubCore.sanitizeModuleName(moduleName.isEmpty ? "Compass" : moduleName, maxLength: 50)
         isInjecting = true
         setStatus(language.text("rmx.hub.injecting"), isError: false)
 
@@ -416,7 +416,7 @@ struct RMXAppGroupHubView: View {
     private func exportRuleFile() {
         let content = ruleContent
         let format = ruleFormat
-        let name = moduleName.isEmpty ? "3106" : moduleName
+        let name = moduleName.isEmpty ? "Compass" : moduleName
         isInjecting = true
         Task {
             let outcome: Result<URL, Error> = await Task.detached(priority: .userInitiated) {

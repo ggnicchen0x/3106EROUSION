@@ -74,7 +74,7 @@ APP_BUILD="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plis
 APP_BUNDLE="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")"
 [[ "$APP_VERSION" == "$VERSION" && "$APP_BUILD" == "$PBX_BUILD" ]] \
   || die "构建产物版本 ${APP_VERSION}(${APP_BUILD}) 与期望 ${VERSION}(${PBX_BUILD}) 不一致"
-[[ "$APP_BUNDLE" == "com.qingtang.3106" ]] || die "Bundle ID 异常: $APP_BUNDLE"
+[[ "$APP_BUNDLE" == "com.compass.app" ]] || die "Bundle ID 异常: $APP_BUNDLE"
 
 # ---- 打包（必须保留 Payload/3106.app/） ----------------------------------
 log "打包 ${IPA_NAME}"
