@@ -59,7 +59,7 @@ struct CompassSplashView: View {
                     .scaleEffect(logoScale)
                     .opacity(logoOpacity)
 
-                    Text("3106")
+                    Text("Compass")
                         .font(.title2.weight(.bold))
                         .foregroundStyle(.white)
                         .padding(.top, 20)

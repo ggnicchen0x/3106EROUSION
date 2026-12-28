@@ -4,6 +4,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.appLanguage) private var language
     @EnvironmentObject private var appState: AppState
+    @EnvironmentObject private var authService: CompassAuthService
     @AppStorage(AppLanguage.storageKey) private var languageCode = AppLanguage.english.rawValue
     // Mirrors SoundEffects.isEnabled so the effect player reads one source of
     // truth (UserDefaults) while the toggle gets @AppStorage semantics.
@@ -60,13 +61,41 @@ struct SettingsView: View {
                         AppLogo()
 
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("3106").font(.headline)
+                            Text("Compass").font(.headline)
                             Text(language.text("common.version", appVersion))
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                         }
                     }
                     .padding(.vertical, 4)
+
+                    NavigationLink {
+                        CompassLicenseView()
+                    } label: {
+                        HStack {
+                            Label(
+                                language.text("compass.license_title"),
+                                systemImage: "key.fill"
+                            )
+                            Spacer()
+                            Text(language.text(
+                                authService.isAuthenticated
+                                    ? "compass.status_active"
+                                    : "compass.status_signed_out"
+                            ))
+                            .font(.caption)
+                            .foregroundStyle(authService.isAuthenticated ? AppTheme.statusGreen : .secondary)
+                        }
+                    }
+
+                    NavigationLink {
+                        CompassContactView()
+                    } label: {
+                        Label(
+                            language.text("contact.title"),
+                            systemImage: "headphones"
+                        )
+                    }
                 }
 
                 Section(language.text("settings.language")) {

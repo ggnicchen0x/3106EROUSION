@@ -13,6 +13,7 @@ struct CompassContactView: View {
             VStack(spacing: 14) {
                 headerCard
                 contactLinks
+                faqCard
             }
             .padding(.horizontal, 16)
             .padding(.top, 12)
@@ -117,5 +118,43 @@ struct CompassContactView: View {
             .appCardBackground(cornerRadius: 14)
         }
         .buttonStyle(.plain)
+    }
+
+    private var faqCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                ZStack {
+                    Circle()
+                        .fill(AppTheme.accent.opacity(0.12))
+                        .frame(width: 24, height: 24)
+                    Image(systemName: "questionmark")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(AppTheme.accent)
+                }
+                Text(language.text("support.faq"))
+                    .font(.subheadline.weight(.bold))
+                    .textCase(.uppercase)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.bottom, 2)
+
+            faqRow(q: language.text("support.faq_q1"), a: language.text("support.faq_a1"))
+            Divider()
+            faqRow(q: language.text("support.faq_q2"), a: language.text("support.faq_a2"))
+            Divider()
+            faqRow(q: language.text("support.faq_q3"), a: language.text("support.faq_a3"))
+        }
+        .padding(16)
+        .appCardBackground(cornerRadius: 14)
+    }
+
+    private func faqRow(q: String, a: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(q)
+                .font(.subheadline.weight(.medium))
+            Text(a)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
     }
 }

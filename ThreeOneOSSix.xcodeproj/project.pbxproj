@@ -155,6 +155,14 @@
 		3106Z101 /* CompassSplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y101; };
 		3106Z102 /* CompassLoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y102; };
 		3106Z103 /* CompassContactView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y103; };
+		3106Z201 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y201; };
+		3106Z202 /* CompassAuthConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y202; };
+		3106Z203 /* CompassAuthModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y203; };
+		3106Z204 /* CompassNetworkClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y204; };
+		3106Z205 /* CompassDeviceIdentityService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y205; };
+		3106Z206 /* CompassAuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y206; };
+		3106Z207 /* CompassStatusBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y207; };
+		3106Z208 /* CompassLicenseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y208; };
 		3105D24E /* UnlockBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105D14E; };
 		3106Q101 /* LaunchServicesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Q100; };
 		3105B214 /* PatchProjectModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105B114; };
@@ -452,6 +460,14 @@
 		3106Y101 /* CompassSplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassSplashView.swift; sourceTree = "<group>"; };
 		3106Y102 /* CompassLoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassLoginView.swift; sourceTree = "<group>"; };
 		3106Y103 /* CompassContactView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassContactView.swift; sourceTree = "<group>"; };
+		3106Y201 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
+		3106Y202 /* CompassAuthConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassAuthConfiguration.swift; sourceTree = "<group>"; };
+		3106Y203 /* CompassAuthModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassAuthModels.swift; sourceTree = "<group>"; };
+		3106Y204 /* CompassNetworkClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassNetworkClient.swift; sourceTree = "<group>"; };
+		3106Y205 /* CompassDeviceIdentityService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassDeviceIdentityService.swift; sourceTree = "<group>"; };
+		3106Y206 /* CompassAuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassAuthService.swift; sourceTree = "<group>"; };
+		3106Y207 /* CompassStatusBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassStatusBanner.swift; sourceTree = "<group>"; };
+		3106Y208 /* CompassLicenseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassLicenseView.swift; sourceTree = "<group>"; };
 		3105D14E /* UnlockBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnlockBanner.swift; sourceTree = "<group>"; };
 		3106Q100 /* LaunchServicesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchServicesStore.swift; sourceTree = "<group>"; };
 		3105B114 /* PatchProjectModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PatchProjectModels.swift; sourceTree = "<group>"; };
@@ -954,6 +970,8 @@
 				3106Y101 /* CompassSplashView.swift */,
 				3106Y102 /* CompassLoginView.swift */,
 				3106Y103 /* CompassContactView.swift */,
+				3106Y207 /* CompassStatusBanner.swift */,
+				3106Y208 /* CompassLicenseView.swift */,
 			);
 			path = views;
 			sourceTree = "<group>";
@@ -1075,6 +1093,12 @@
 				3106T326 /* SQLiteIntegrityService.swift */,
 				3106T327 /* StoreIconFallbackService.swift */,
 				3106T328 /* AppUpdateChecker.swift */,
+				3106Y201 /* KeychainStore.swift */,
+				3106Y202 /* CompassAuthConfiguration.swift */,
+				3106Y203 /* CompassAuthModels.swift */,
+				3106Y204 /* CompassNetworkClient.swift */,
+				3106Y205 /* CompassDeviceIdentityService.swift */,
+				3106Y206 /* CompassAuthService.swift */,
 				3106R100 /* Respring.swift */,
 				3106M100 /* MobileGestaltService.swift */,
 				3106M102 /* KeypadThemeService.swift */,
@@ -1424,6 +1448,14 @@
 				3106Z101,
 				3106Z102,
 				3106Z103,
+				3106Z201,
+				3106Z202,
+				3106Z203,
+				3106Z204,
+				3106Z205,
+				3106Z206,
+				3106Z207,
+				3106Z208,
 				3105D24E,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

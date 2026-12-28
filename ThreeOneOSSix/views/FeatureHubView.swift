@@ -7,6 +7,8 @@ import SwiftUI
 struct FeatureHubView: View {
     @Environment(\.appLanguage) private var language
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @EnvironmentObject private var appState: AppState
+    @EnvironmentObject private var authService: CompassAuthService
     @EnvironmentObject private var taskCenter: MigrationTaskCenter
     // Page-level single entrance: the whole card list fades/slides in once.
     // Per-row @State animations would replay when List recycles rows.
@@ -22,6 +24,23 @@ struct FeatureHubView: View {
                 if isSearching {
                     searchResultsSection
                 } else {
+                if let maintenance = authService.maintenanceNotice {
+                    Section {
+                        CompassMaintenanceBanner(message: maintenance.message)
+                            .listRowBackground(Color.clear)
+                            .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                    }
+                } else if let update = authService.updateNotice {
+                    Section {
+                        CompassUpdateBanner(
+                            version: update.latestVersion,
+                            downloadURL: update.downloadURL
+                        )
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                    }
+                }
+
                 Section {
                     headerCard
                         .listRowBackground(Color.clear)
@@ -29,6 +48,18 @@ struct FeatureHubView: View {
                 }
 
                 Section {
+                    NavigationLink {
+                        CompassLicenseView()
+                    } label: {
+                        card(
+                            "compass.license_title",
+                            detail: authService.isAuthenticated
+                                ? "compass.license_active_detail"
+                                : "compass.license_manage_detail",
+                            icon: "key.fill"
+                        )
+                    }
+
                     LabeledContent(language.text("home.version"), value: appVersion)
                     LabeledContent(
                         language.text("home.backend"),
@@ -447,7 +478,7 @@ struct FeatureHubView: View {
             AppLogo(size: 46)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text("3106")
+                Text("Compass")
                     .font(.callout.weight(.semibold))
                 Text(language.text("home.header_subtitle"))
                     .font(.caption)
@@ -456,9 +487,27 @@ struct FeatureHubView: View {
 
             Spacer()
 
-            Text("v\(appVersion)")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
+            VStack(alignment: .trailing, spacing: 4) {
+                HStack(spacing: 5) {
+                    PulsingDot(
+                        color: appState.isSupported ? AppTheme.statusGreen : .red,
+                        size: 6
+                    )
+                    Text(language.text(appState.isSupported ? "settings.supported" : "settings.unsupported"))
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(appState.isSupported ? AppTheme.statusGreen : .red)
+                }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(
+                    (appState.isSupported ? AppTheme.statusGreen : Color.red).opacity(0.12),
+                    in: Capsule()
+                )
+
+                Text("v\(appVersion)")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
         }
         .padding(14)
         .frame(maxWidth: .infinity)

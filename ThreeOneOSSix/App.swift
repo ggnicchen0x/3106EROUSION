@@ -4,6 +4,7 @@ import UIKit
 @main
 struct ThreeOneOSSixApp: App {
     @StateObject private var appState = AppState()
+    @StateObject private var authService = CompassAuthService.shared
     @StateObject private var patchDraftCoordinator = PatchDraftCoordinator()
     @StateObject private var fileOperationCoordinator = FileOperationCoordinator()
     @StateObject private var patchStore = PatchProjectStore()
@@ -27,7 +28,7 @@ struct ThreeOneOSSixApp: App {
         let appVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
         let appBuild = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
         let cpu = DeviceCPU.cpuFamily.map { String(format: "0x%X", $0) } ?? "unknown"
-        log("app: 3106 \(appVersion) (\(appBuild)) launching — iOS \(AppInfo.osVersion) (\(AppInfo.osBuild)) \(AppInfo.machineName) cpu=\(cpu)")
+        log("app: Compass \(appVersion) (\(appBuild)) launching — iOS \(AppInfo.osVersion) (\(AppInfo.osBuild)) \(AppInfo.machineName) cpu=\(cpu)")
         SandboxAccess.prepare()
         TempSpaceRegistry.purgeExpired()
         // Register MG compatibility hooks synchronously before replaying any
@@ -95,6 +96,7 @@ struct ThreeOneOSSixApp: App {
             ZStack {
                 ContentView()
                     .environmentObject(appState)
+                    .environmentObject(authService)
                     .environmentObject(patchDraftCoordinator)
                     .environmentObject(fileOperationCoordinator)
                     .environmentObject(patchStore)
@@ -169,12 +171,18 @@ struct ThreeOneOSSixApp: App {
                     appState.detectSupport()
                     checkForUpdate()
                 }
+                authService.handleAppBecameActive()
                 migrationTaskCenter.refreshPendingResumes()
                 importSharedConfigPackages()
             }
             .onChange(of: scenePhase) { phase in
+                if phase == .background {
+                    authService.handleAppEnteredBackground()
+                    return
+                }
                 guard phase == .active, !showOnboarding else { return }
                 appState.detectSupport()
+                authService.handleAppBecameActive()
                 // 3.2.4: also probe for updates on foreground switches —
                 // the cold-start check alone misses releases published
                 // while the app idles in the background. Throttled to one
@@ -182,6 +190,9 @@ struct ThreeOneOSSixApp: App {
                 checkForUpdateThrottled()
             }
             .onOpenURL { url in
+                if authService.handleActivationURL(url) {
+                    return
+                }
                 // Config backup packages (.3106cfg) route to the migration
                 // importer; everything else stays on the patch-package path.
                 if url.isFileURL,

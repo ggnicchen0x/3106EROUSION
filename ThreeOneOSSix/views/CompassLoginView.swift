@@ -115,7 +115,7 @@ struct CompassLoginView: View {
             .opacity(logoOpacity)
 
             VStack(spacing: 6) {
-                Text("3106")
+                Text("Compass")
                     .font(.system(size: 28, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
 

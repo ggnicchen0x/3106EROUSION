@@ -699,32 +699,124 @@ struct RepositoryPackageDetailView: View {
     }
 
     private var installButton: some View {
-        Button {
-            repositoryStore.install(record, using: patchStore)
-        } label: {
-            Group {
-                if repositoryStore.isDownloading(record) {
-                    elapsedDownloadLabel
-                } else if patchStore.isBusy {
+        VStack(spacing: 8) {
+            if let progress = repositoryStore.downloadProgress(for: record),
+               repositoryStore.isDownloading(record) {
+                activeDownloadControls(progress)
+            } else if let error = repositoryStore.failedError(for: record) {
+                failedDownloadControls(error)
+            } else {
+                Button {
+                    repositoryStore.install(record, using: patchStore)
+                } label: {
+                    Group {
+                        if patchStore.isBusy {
+                            ProgressView()
+                                .controlSize(.small)
+                        } else if repositoryStore.isCompleted(record) {
+                            Label(
+                                language.text("repository.download_complete"),
+                                systemImage: "checkmark.circle.fill"
+                            )
+                            .font(.subheadline.weight(.semibold))
+                        } else {
+                            Text(language.text(installButtonTitleKey))
+                                .font(.subheadline.weight(.semibold))
+                        }
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 32)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.regular)
+                .disabled(compatibility != .compatible || patchStore.isBusy)
+                .accessibilityHint(language.text("repository.install_footer"))
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func activeDownloadControls(_ progress: PackageDownloadProgress) -> some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 8) {
+                if let fraction = progress.fractionCompleted, progress.phase == .downloading {
+                    ProgressView(value: fraction)
+                        .tint(AppTheme.accent)
+                } else {
                     ProgressView()
                         .controlSize(.small)
-                } else {
-                    Text(language.text(
-                        installButtonTitleKey
-                    ))
-                    .font(.subheadline.weight(.semibold))
                 }
+                Text(downloadPhaseLabel(progress))
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+                    .lineLimit(1)
             }
-            .frame(maxWidth: .infinity, minHeight: 32)
+            HStack(spacing: 10) {
+                elapsedDownloadLabel
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button(role: .cancel) {
+                    repositoryStore.cancelDownload(for: record)
+                } label: {
+                    Text(language.text("common.cancel"))
+                        .font(.caption.weight(.semibold))
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+            }
         }
-        .buttonStyle(.borderedProminent)
-        .controlSize(.regular)
-        .disabled(
-            compatibility != .compatible
-                || repositoryStore.isDownloading(record)
-                || patchStore.isBusy
-        )
-        .accessibilityHint(language.text("repository.install_footer"))
+        .padding(10)
+        .background(AppTheme.cardFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    private func failedDownloadControls(_ error: PackageRepositoryError) -> some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+                Text(language.text(error.localizationKey))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            Button {
+                repositoryStore.retryDownload(record, using: patchStore)
+            } label: {
+                Label(language.text("repository.retry_download"), systemImage: "arrow.clockwise")
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity, minHeight: 32)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.regular)
+            .disabled(compatibility != .compatible || patchStore.isBusy)
+        }
+    }
+
+    private func downloadPhaseLabel(_ progress: PackageDownloadProgress) -> String {
+        switch progress.phase {
+        case .queued:
+            return language.text("repository.phase_queued")
+        case .downloading:
+            if let fraction = progress.fractionCompleted {
+                return "\(Int((fraction * 100).rounded()))%"
+            }
+            if progress.bytesReceived > 0 {
+                return ByteCountFormatter.string(fromByteCount: progress.bytesReceived, countStyle: .file)
+            }
+            return language.text("repository.phase_downloading")
+        case .verifying:
+            return language.text("repository.phase_verifying")
+        case .importing:
+            return language.text("repository.phase_importing")
+        case .completed:
+            return language.text("repository.download_complete")
+        case .cancelled:
+            return language.text("repository.phase_cancelled")
+        case .failed:
+            return language.text("common.failed")
+        }
     }
 
     private var elapsedDownloadLabel: some View {

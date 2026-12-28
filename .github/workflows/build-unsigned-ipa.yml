@@ -52,8 +52,11 @@ jobs:
       - name: Verify artifact matches source
         run: |
           APP="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/3106.app"
+          # Pipe into sed, not head: head closes the pipe early, which makes grep die
+          # with SIGPIPE, and pipefail then fails the step. The `|| true` lets the
+          # explicit empty-check below report a missing sentinel instead.
           SENTINEL=$(grep -rhoE '"[A-Za-z0-9_./=-]{16,}"' ThreeOneOSSix --include='*.swift' \
-            | head -1 | tr -d '"')
+            | LC_ALL=C sort -u | sed -n '1p' | tr -d '"') || true
           if [[ -z "$SENTINEL" ]]; then
             echo "FAIL: no >=16 byte source sentinel found" >&2
             exit 1

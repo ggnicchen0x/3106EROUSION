@@ -12,8 +12,14 @@ struct ContentView: View {
     @State private var showLogs = false
     @State private var showAppGroupAlert = false
     @State private var showUnlockSheet = false
+    @State private var showAuthUpdateAlert = false
+    @State private var showAuthMaintenanceAlert = false
+    @State private var authUpdateVersion = ""
+    @State private var authUpdateURL: URL?
+    @State private var authMaintenanceMessage = ""
     @StateObject private var scanCoordinator = ScanCoordinator()
     @EnvironmentObject private var appState: AppState
+    @EnvironmentObject private var authService: CompassAuthService
 
     init() {
 #if targetEnvironment(simulator)
@@ -90,24 +96,63 @@ struct ContentView: View {
             }
         }
         .overlay(alignment: .top) {
-            // Kernel devices need a ran-once-per-launch unlock. The banner is
-            // top-aligned so it reads before any list content, and only shows
-            // while the chain has not succeeded — a settled failure stays
-            // visible through the Unlock screen rather than nagging here.
-            if appState.needsUnlock {
-                // A NavigationLink here did nothing: this overlay lives
-                // outside the TabView / NavigationSplitView, so there is no
-                // navigation container to push into. The banner looked
-                // tappable and swallowed every tap (3.2.7–3.2.8-34 beta).
-                Button {
-                    showUnlockSheet = true
-                } label: {
-                    UnlockBanner()
+            VStack(spacing: 8) {
+                // Kernel devices need a ran-once-per-launch unlock. The banner is
+                // top-aligned so it reads before any list content, and only shows
+                // while the chain has not succeeded — a settled failure stays
+                // visible through the Unlock screen rather than nagging here.
+                if appState.needsUnlock {
+                    // A NavigationLink here did nothing: this overlay lives
+                    // outside the TabView / NavigationSplitView, so there is no
+                    // navigation container to push into. The banner looked
+                    // tappable and swallowed every tap (3.2.7–3.2.8-34 beta).
+                    Button {
+                        showUnlockSheet = true
+                    } label: {
+                        UnlockBanner()
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
-                .padding(.horizontal, 12)
-                .padding(.top, 6)
+
+                if let notice = authService.statusNotice {
+                    CompassStatusBanner(notice: notice) {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            authService.dismissNotice()
+                        }
+                    }
+                }
             }
+            .padding(.horizontal, 12)
+            .padding(.top, 6)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .compassUpdateRequired)) { notif in
+            if let version = notif.userInfo?["version"] as? String, !version.isEmpty {
+                authUpdateVersion = version
+                let rawURL = notif.userInfo?["url"] as? String ?? ""
+                authUpdateURL = rawURL.isEmpty ? nil : URL(string: rawURL)
+                showAuthUpdateAlert = true
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .compassMaintenanceActive)) { notif in
+            if let msg = notif.userInfo?["message"] as? String, !msg.isEmpty {
+                authMaintenanceMessage = msg
+                showAuthMaintenanceAlert = true
+            }
+        }
+        .alert(language.text("compass.update_required_title"), isPresented: $showAuthUpdateAlert) {
+            if let authUpdateURL {
+                Button(language.text("update.agree")) {
+                    UIApplication.shared.open(authUpdateURL)
+                }
+            }
+            Button(language.text("common.ok"), role: .cancel) {}
+        } message: {
+            Text(language.text("compass.update_detected", authUpdateVersion))
+        }
+        .alert(language.text("compass.maintenance_title"), isPresented: $showAuthMaintenanceAlert) {
+            Button(language.text("common.ok"), role: .cancel) {}
+        } message: {
+            Text(authMaintenanceMessage)
         }
         .sheet(isPresented: $showUnlockSheet) {
             NavigationStack {
@@ -158,7 +203,7 @@ struct ContentView: View {
                     )
                 }
             }
-            .navigationTitle("3106")
+            .navigationTitle("Compass")
             .navigationSplitViewColumnWidth(min: 210, ideal: 240, max: 300)
         } detail: {
             sectionContent(selectedVisibleSection)
