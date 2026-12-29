@@ -4,6 +4,7 @@ import UIKit
 @main
 struct ThreeOneOSSixApp: App {
     @StateObject private var appState = AppState()
+    @StateObject private var authService = CompassAuthService.shared
     @StateObject private var patchDraftCoordinator = PatchDraftCoordinator()
     @StateObject private var fileOperationCoordinator = FileOperationCoordinator()
     @StateObject private var patchStore = PatchProjectStore()
@@ -24,10 +25,27 @@ struct ThreeOneOSSixApp: App {
         // the first render. A stored value always wins — see seedIfNeeded.
         LanguageResolver.seedIfNeeded()
         setupLogCapture()
+        // Original Compass bottom bar: opaque pure-black background, red for the
+        // selected destination, grey for the rest. Replaces the translucent
+        // system material of the default TabView appearance.
+        let tabBar = UITabBarAppearance()
+        tabBar.configureWithOpaqueBackground()
+        tabBar.backgroundColor = .black
+        tabBar.shadowColor = .clear
+        let selectedTint = UIColor(AppTheme.accent)
+        let idleTint = UIColor(white: 0.55, alpha: 1)
+        for layout in [tabBar.stackedLayoutAppearance, tabBar.inlineLayoutAppearance, tabBar.compactInlineLayoutAppearance] {
+            layout.selected.iconColor = selectedTint
+            layout.selected.titleTextAttributes = [.foregroundColor: selectedTint]
+            layout.normal.iconColor = idleTint
+            layout.normal.titleTextAttributes = [.foregroundColor: idleTint]
+        }
+        UITabBar.appearance().standardAppearance = tabBar
+        UITabBar.appearance().scrollEdgeAppearance = tabBar
         let appVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
         let appBuild = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
         let cpu = DeviceCPU.cpuFamily.map { String(format: "0x%X", $0) } ?? "unknown"
-        log("app: 3106 \(appVersion) (\(appBuild)) launching — iOS \(AppInfo.osVersion) (\(AppInfo.osBuild)) \(AppInfo.machineName) cpu=\(cpu)")
+        log("app: Compass \(appVersion) (\(appBuild)) launching — iOS \(AppInfo.osVersion) (\(AppInfo.osBuild)) \(AppInfo.machineName) cpu=\(cpu) provenance=\(BuildProvenance.token)")
         SandboxAccess.prepare()
         TempSpaceRegistry.purgeExpired()
         // Register MG compatibility hooks synchronously before replaying any
@@ -95,6 +113,7 @@ struct ThreeOneOSSixApp: App {
             ZStack {
                 ContentView()
                     .environmentObject(appState)
+                    .environmentObject(authService)
                     .environmentObject(patchDraftCoordinator)
                     .environmentObject(fileOperationCoordinator)
                     .environmentObject(patchStore)
@@ -169,12 +188,18 @@ struct ThreeOneOSSixApp: App {
                     appState.detectSupport()
                     checkForUpdate()
                 }
+                authService.handleAppBecameActive()
                 migrationTaskCenter.refreshPendingResumes()
                 importSharedConfigPackages()
             }
             .onChange(of: scenePhase) { phase in
+                if phase == .background {
+                    authService.handleAppEnteredBackground()
+                    return
+                }
                 guard phase == .active, !showOnboarding else { return }
                 appState.detectSupport()
+                authService.handleAppBecameActive()
                 // 3.2.4: also probe for updates on foreground switches —
                 // the cold-start check alone misses releases published
                 // while the app idles in the background. Throttled to one
@@ -182,6 +207,9 @@ struct ThreeOneOSSixApp: App {
                 checkForUpdateThrottled()
             }
             .onOpenURL { url in
+                if authService.handleActivationURL(url) {
+                    return
+                }
                 // Config backup packages (.3106cfg) route to the migration
                 // importer; everything else stays on the patch-package path.
                 if url.isFileURL,

@@ -323,7 +323,7 @@ struct DGZAppleIntelligenceDiagView: View {
 
     private var exportReportText: String {
         var lines: [String] = []
-        lines.append(language.text("dgz.ai.title") + " — 3106 DGZ")
+        lines.append(language.text("dgz.ai.title") + " — Compass DGZ")
         lines.append("Date: \(Date())")
         lines.append("OS: \(ProcessInfo.processInfo.operatingSystemVersionString)")
         lines.append("Backend: \(SandboxAccess.backend.displayName)")

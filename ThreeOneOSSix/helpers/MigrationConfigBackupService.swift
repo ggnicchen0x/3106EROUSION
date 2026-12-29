@@ -95,7 +95,7 @@ enum MigrationConfigBackupService {
         try manifestData.write(to: scratch.appendingPathComponent(manifestName), options: [.atomic])
 
         let output = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
-            .appendingPathComponent("3106-\(app.displayName.safeFilename)-config.\(packageExtension)")
+            .appendingPathComponent("Compass-\(app.displayName.safeFilename)-config.\(packageExtension)")
         try? fm.removeItem(at: output) // share target name is ours to overwrite
         _ = try ZIPArchiveWriter.write(items: [stagedRoot, scratch.appendingPathComponent(manifestName)],
                                        to: output)

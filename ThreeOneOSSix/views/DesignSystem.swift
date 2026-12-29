@@ -55,6 +55,44 @@ extension View {
     }
 }
 
+struct AccentBarCard: View {
+    var cornerRadius: CGFloat = 14
+    var barColor: Color = AppTheme.accent
+
+    var body: some View {
+        ZStack(alignment: .leading) {
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .fill(AppTheme.cardFill)
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .fill(
+                    LinearGradient(
+                        colors: [Color.white.opacity(AppTheme.cardGradientOpacity), Color.clear],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .strokeBorder(Color.white.opacity(AppTheme.cardBorderOpacity), lineWidth: 0.5)
+            HStack(spacing: 0) {
+                barColor
+                    .frame(width: 3.5)
+                Spacer()
+            }
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        }
+    }
+}
+
+enum CompassDirection {
+    static func cardinalName(for degrees: Double) -> String {
+        let dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+        let normalized = (degrees.truncatingRemainder(dividingBy: 360) + 360)
+            .truncatingRemainder(dividingBy: 360)
+        let idx = Int((normalized + 22.5) / 45) % 8
+        return dirs[idx]
+    }
+}
+
 struct AppCardBorder: View {
     var body: some View {
         RoundedRectangle(

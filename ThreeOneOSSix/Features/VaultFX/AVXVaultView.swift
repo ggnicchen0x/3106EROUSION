@@ -265,7 +265,7 @@ public struct AVXAPFSVaultView: View {
             } footer: {
                 Text(avxViewText(
                     "avx.create.footer",
-                    "Fixed scope: Documents, Library/Application Support, Library/Preferences. Keychain and 3106 itself are never touched. Symlinks are never followed. If SQLite WAL files were modified in the last 5 seconds, you can choose to quit the app first."
+                    "Fixed scope: Documents, Library/Application Support, Library/Preferences. Keychain and Compass itself are never touched. Symlinks are never followed. If SQLite WAL files were modified in the last 5 seconds, you can choose to quit the app first."
                 ))
             }
 
@@ -273,7 +273,7 @@ public struct AVXAPFSVaultView: View {
                 Section {
                     VStack(alignment: .leading, spacing: 8) {
                         ProgressView(value: model.progress, total: 1.0)
-                        Text(avxViewText("avx.working", "Working in background… Keep 3106 open."))
+                        Text(avxViewText("avx.working", "Working in background… Keep Compass open."))
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }

@@ -172,7 +172,7 @@ enum PFXSettingsTransferCore {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyyMMdd-HHmmss"
-        return "3106-Prefs-\(formatter.string(from: date)).json"
+        return "Compass-Prefs-\(formatter.string(from: date)).json"
     }
 
     /// Groups validated imported key/value pairs by their owning domain using

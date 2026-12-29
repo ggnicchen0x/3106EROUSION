@@ -190,7 +190,7 @@ struct SBXStatusBarView: View {
                     Label(language.text("sbx.status.savePreset"), systemImage: "plus.square.on.square")
                 }
 
-                Button { exportPreset(SBXStatusPreset(name: "3106-StatusPreset", config: config)) } label: {
+                Button { exportPreset(SBXStatusPreset(name: "Compass-StatusPreset", config: config)) } label: {
                     Label(language.text("sbx.status.exportCurrent"), systemImage: "square.and.arrow.up")
                 }
 
@@ -411,7 +411,7 @@ struct SBXStatusBarView: View {
     private func exportPreset(_ preset: SBXStatusPreset) {
         do {
             let data = try SBXStatusStore.shared.presetJSONData(preset)
-            let temp = FileManager.default.temporaryDirectory.appendingPathComponent("3106-status-preset.json")
+            let temp = FileManager.default.temporaryDirectory.appendingPathComponent("Compass-status-preset.json")
             try data.write(to: temp, options: .atomic)
             exportURL = temp
             showExporter = true

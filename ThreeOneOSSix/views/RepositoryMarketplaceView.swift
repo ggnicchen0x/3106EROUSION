@@ -289,7 +289,7 @@ struct LegacyRepositorySourcesView: View {
         HStack(alignment: .top, spacing: 12) {
             RepositorySourceIcon(
                 repository: store.repository(for: source.id),
-                fallbackText: source.manifestURL.host ?? "3106"
+                fallbackText: source.manifestURL.host ?? "Compass"
             )
             VStack(alignment: .leading, spacing: 3) {
                 Text(
@@ -699,63 +699,7 @@ struct RepositoryPackageDetailView: View {
     }
 
     private var installButton: some View {
-        Button {
-            repositoryStore.install(record, using: patchStore)
-        } label: {
-            Group {
-                if repositoryStore.isDownloading(record) {
-                    elapsedDownloadLabel
-                } else if patchStore.isBusy {
-                    ProgressView()
-                        .controlSize(.small)
-                } else {
-                    Text(language.text(
-                        installButtonTitleKey
-                    ))
-                    .font(.subheadline.weight(.semibold))
-                }
-            }
-            .frame(maxWidth: .infinity, minHeight: 32)
-        }
-        .buttonStyle(.borderedProminent)
-        .controlSize(.regular)
-        .disabled(
-            compatibility != .compatible
-                || repositoryStore.isDownloading(record)
-                || patchStore.isBusy
-        )
-        .accessibilityHint(language.text("repository.install_footer"))
-    }
-
-    private var elapsedDownloadLabel: some View {
-        let startedAt = repositoryStore.downloadStartedAt(for: record) ?? Date()
-        return TimelineView(.periodic(from: .now, by: 1)) { context in
-            HStack(spacing: 8) {
-                ProgressView()
-                    .controlSize(.small)
-                Text(language.text(
-                    "repository.downloading_elapsed",
-                    RepositoryDownloadDurationFormatter.string(
-                        elapsedSeconds: context.date.timeIntervalSince(startedAt)
-                    )
-                ))
-                .font(.subheadline.weight(.semibold))
-                .monospacedDigit()
-                .lineLimit(1)
-            }
-        }
-    }
-
-    private var installButtonTitleKey: String {
-        if isInstalled {
-            return "repository.update_package"
-        }
-        if record.package.kind == .ipa {
-            return "repository.get_package"
-        }
-        return record.package.kind == .wallpaper
-            ? "repository.download_package"
-            : "repository.install_package"
+        PackageLoadControls(record: record)
     }
 
     private func detailSectionHeader(_ key: String) -> some View {

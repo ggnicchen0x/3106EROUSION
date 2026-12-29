@@ -32,8 +32,8 @@ fi
 # update.json is what installed apps read for update checks; a release that
 # bumps Info.plist but forgets the manifest silently serves a stale version.
 MANIFEST="$ROOT/update.json"
-MANIFEST_VERSION=$(grep -o '"version"[[:space:]]*:[[:space:]]*"[^"]*"' "$MANIFEST" | head -1 | sed -E 's/.*"([^"]*)"$/\1/')
-MANIFEST_BUILD=$(grep -o '"build"[[:space:]]*:[[:space:]]*[0-9][0-9]*' "$MANIFEST" | head -1 | sed -E 's/[^0-9]*([0-9]+)$/\1/')
+MANIFEST_VERSION=$(grep -o '"version"[[:space:]]*:[[:space:]]*"[^"]*"' "$MANIFEST" | sed -n '1p' | sed -E 's/.*"([^"]*)"$/\1/')
+MANIFEST_BUILD=$(grep -o '"build"[[:space:]]*:[[:space:]]*[0-9][0-9]*' "$MANIFEST" | sed -n '1p' | sed -E 's/[^0-9]*([0-9]+)$/\1/')
 if [[ "$MANIFEST_VERSION" != "$PLIST_VERSION" ]]; then
   echo "FAIL: update.json version $MANIFEST_VERSION != Info.plist $PLIST_VERSION" >&2
   exit 1
@@ -45,11 +45,11 @@ fi
 
 # Localization keys must be identical across the three language bundles;
 # a missing key renders the raw key string in the UI.
-"$ROOT/Tests/check_strings_alignment.sh"
+bash "$ROOT/Tests/check_strings_alignment.sh"
 
 # Issue #3 regression: a bare `Set.contains` function reference passed to
 # allSatisfy can resolve to a different overload under whole-module -O.
-if rg -n '\.allSatisfy\([A-Za-z0-9_.]+\.contains\)' "$ROOT/ThreeOneOSSix" --glob '*.swift' >/dev/null; then
+if grep -rqE --include='*.swift' '\.allSatisfy\([A-Za-z0-9_.]+\.contains\)' "$ROOT/ThreeOneOSSix"; then
   echo "FAIL: bare contains function reference remains (issue #3)" >&2
   exit 1
 fi
@@ -71,6 +71,8 @@ swiftc -O \
   "$ROOT/ThreeOneOSSix/helpers/AltStoreSourceAdapter.swift" \
   "$ROOT/ThreeOneOSSix/helpers/AppVersionComparison.swift" \
   "$ROOT/ThreeOneOSSix/helpers/PackageRepositoryModels.swift" \
+  "$ROOT/ThreeOneOSSix/helpers/PackageInstallState.swift" \
+  "$ROOT/ThreeOneOSSix/helpers/PackageDownloadPolicy.swift" \
   "$ROOT/ThreeOneOSSix/helpers/PatchProjectModels.swift" \
   "$ROOT/ThreeOneOSSix/helpers/BackupCenter.swift" \
   "$ROOT/ThreeOneOSSix/helpers/Pathleak.swift" \
@@ -131,6 +133,7 @@ swiftc -O \
   "$ROOT/ThreeOneOSSix/Features/DiagFX/DGZCrashCore.swift" \
   "$ROOT/ThreeOneOSSix/Features/VaultFX/AVXVaultCore.swift" \
   "$ROOT/ThreeOneOSSix/Features/Shared/HubSearchCore.swift" \
+  "$ROOT/Tests/PackageLifecycleTests.swift" \
   "$ROOT/Tests/FeatureSyncExtraTests.swift" \
   "$ROOT/Tests/PolicyExtraTests.swift" \
   "$ROOT/Tests/main.swift" \

@@ -1,360 +1,81 @@
 import SwiftUI
 
-/// The landing page: a local feature hub instead of a remote repository feed.
-/// Everything that used to occupy its own tab bar slot (market, sources,
-/// installed patches) is reachable from here, keeping the bottom bar at five
-/// fixed destinations.
+/// Tools tab, shown when signed in. Utilities are grouped under capsule
+/// category selectors and presented as compact cards, using the same capsule
+/// and card components as the original Compass screens. Everything that used
+/// to occupy its own bottom-bar slot (Files, Search, Cleaner, Backup and the
+/// rest) is reachable from here.
 struct FeatureHubView: View {
     @Environment(\.appLanguage) private var language
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @EnvironmentObject private var taskCenter: MigrationTaskCenter
-    // Page-level single entrance: the whole card list fades/slides in once.
-    // Per-row @State animations would replay when List recycles rows.
     @State private var entranceShown = false
     @State private var searchText = ""
+    @State private var selectedCategory: ToolCategory = .all
     let onSelectTab: (AppSection) -> Void
     let onOpenSettings: () -> Void
     let onOpenLogs: () -> Void
 
+    private enum ToolCategory: String, CaseIterable, Identifiable {
+        case all
+        case device
+        case apps
+        case data
+        case toolbox
+        case about
+
+        var id: String { rawValue }
+        var labelKey: String { "tools.cat.\(rawValue)" }
+    }
+
     var body: some View {
         NavigationStack {
-            List {
-                if isSearching {
-                    searchResultsSection
-                } else {
-                Section {
-                    headerCard
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+            VStack(spacing: 12) {
+                AppSearchField(
+                    text: $searchText,
+                    prompt: language.text("hub.search_prompt"),
+                    clearLabel: language.text("common.clear")
+                )
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+
+                if !isSearching {
+                    categoryBar
                 }
 
-                Section {
-                    LabeledContent(language.text("home.version"), value: appVersion)
-                    LabeledContent(
-                        language.text("home.backend"),
-                        value: SandboxAccess.backend.displayName
-                    )
-                    if SandboxAccess.needsWorseQuery {
-                        LabeledContent(
-                            language.text("home.app_group"),
-                            value: appGroupText
-                        )
-                        if SandboxAccess.appGroup == nil {
-                            Text(language.text("home.app_group_warning"))
-                                .font(.caption)
-                                .foregroundStyle(.orange)
+                ScrollView {
+                    VStack(spacing: 14) {
+                        if isSearching {
+                            searchResults
+                        } else {
+                            group(.device, titleKey: "home.section.device") {
+                                deviceCards
+                            }
+                            group(.apps, titleKey: "home.section.apps") {
+                                appCards
+                            }
+                            group(.data, titleKey: "home.section.data") {
+                                dataCards
+                            }
+                            group(.toolbox, titleKey: "home.section.toolbox") {
+                                toolboxCards
+                            }
+                            group(.about, titleKey: "home.section.about") {
+                                aboutCards
+                            }
                         }
                     }
-                } header: {
-                    Text(language.text("home.status"))
-                }
-
-                Section {
-                    NavigationLink {
-                        PersonalizationHubView()
-                    } label: {
-                        card(
-                            "home.card.personalization",
-                            detail: "home.card.personalization_detail",
-                            icon: "paintpalette.fill"
-                        )
-                    }
-
-                    NavigationLink {
-                        GestaltCardsView()
-                    } label: {
-                        card(
-                            "home.card.gestalt",
-                            detail: "home.card.gestalt_detail",
-                            icon: "cpu.fill"
-                        )
-                    }
-
-                    NavigationLink {
-                        KeypadThemeView()
-                    } label: {
-                        card(
-                            "home.card.keypad",
-                            detail: "home.card.keypad_detail",
-                            icon: "keyboard"
-                        )
-                    }
-
-                    NavigationLink {
-                        SupervisedModeView()
-                    } label: {
-                        card(
-                            "home.card.supervised",
-                            detail: "home.card.supervised_detail",
-                            icon: "checkmark.shield"
-                        )
-                    }
-
-                    NavigationLink {
-                        SystemSettingsView()
-                    } label: {
-                        card(
-                            "home.card.systemsettings",
-                            detail: "home.card.systemsettings_detail",
-                            icon: "text.bubble"
-                        )
-                    }
-
-                    NavigationLink {
-                        LaunchArtworkView()
-                    } label: {
-                        card(
-                            "home.card.launchartwork",
-                            detail: "home.card.launchartwork_detail",
-                            icon: "photo.on.rectangle.angled"
-                        )
-                    }
-
-                    NavigationLink {
-                        WallpaperLabView(
-                            onOpenSettings: onOpenSettings,
-                            onOpenLogs: onOpenLogs
-                        )
-                    } label: {
-                        card(
-                            "home.card.wallpapers",
-                            detail: "home.card.wallpapers_detail",
-                            icon: "photo.on.rectangle.angled"
-                        )
-                    }
-                } header: {
-                    Text(language.text("home.section.device"))
-                }
-
-                Section {
-                    NavigationLink {
-                        PatchProjectsView(
-                            onOpenSettings: onOpenSettings,
-                            onOpenLogs: onOpenLogs
-                        )
-                    } label: {
-                        card(
-                            "home.card.patches",
-                            detail: "home.card.patches_detail",
-                            icon: "square.stack.3d.up.fill"
-                        )
-                    }
-
-                    NavigationLink {
-                        RepositoryNewView(
-                            onOpenSettings: onOpenSettings,
-                            onOpenLogs: onOpenLogs
-                        )
-                    } label: {
-                        card(
-                            "home.card.market",
-                            detail: "home.card.market_detail",
-                            icon: "sparkles"
-                        )
-                    }
-
-                    NavigationLink {
-                        RepositorySourcesView(
-                            onOpenSettings: onOpenSettings,
-                            onOpenLogs: onOpenLogs
-                        )
-                    } label: {
-                        card(
-                            "home.card.sources",
-                            detail: "home.card.sources_detail",
-                            icon: "shippingbox.fill"
-                        )
-                    }
-                } header: {
-                    Text(language.text("home.section.apps"))
-                }
-
-                Section {
-                    Button {
-                        onSelectTab(.files)
-                    } label: {
-                        card(
-                            "home.card.files",
-                            detail: "home.card.files_detail",
-                            icon: "folder.fill"
-                        )
-                    }
-                    .buttonStyle(.plain)
-
-                    Button {
-                        onSelectTab(.search)
-                    } label: {
-                        card(
-                            "home.card.search",
-                            detail: "home.card.search_detail",
-                            icon: "magnifyingglass"
-                        )
-                    }
-                    .buttonStyle(.plain)
-
-                    Button {
-                        onSelectTab(.cleaner)
-                    } label: {
-                        card(
-                            "home.card.cleaner",
-                            detail: "home.card.cleaner_detail",
-                            icon: "sparkles"
-                        )
-                    }
-                    .buttonStyle(.plain)
-
-                    NavigationLink {
-                        NotificationSoundView()
-                    } label: {
-                        card(
-                            "home.card.sounds",
-                            detail: "home.card.sounds_detail",
-                            icon: "speaker.wave.2.fill"
-                        )
-                    }
-
-                    NavigationLink {
-                        BackupCenterView()
-                    } label: {
-                        card(
-                            "home.card.backups",
-                            detail: "home.card.backups_detail",
-                            icon: "externaldrive.fill"
-                        )
-                    }
-
-                    NavigationLink {
-                        WiFiShareView()
-                    } label: {
-                        card(
-                            "home.card.wifishare",
-                            detail: "home.card.wifishare_detail",
-                            icon: "wifi"
-                        )
-                    }
-
-                    NavigationLink {
-                        AdCacheBlockerView()
-                    } label: {
-                        card(
-                            "home.card.adlock",
-                            detail: "home.card.adlock_detail",
-                            icon: "megaphone.fill"
-                        )
-                    }
-
-                    NavigationLink {
-                        AppSaveBackupView()
-                    } label: {
-                        card(
-                            "home.card.savebackups",
-                            detail: "home.card.savebackups_detail",
-                            icon: "arrow.down.doc.fill"
-                        )
-                    }
-
-                    NavigationLink {
-                        FileReplaceView()
-                    } label: {
-                        card(
-                            "home.card.filereplace",
-                            detail: "home.card.filereplace_detail",
-                            icon: "arrow.triangle.2.circlepath"
-                        )
-                    }
-
-                    NavigationLink {
-                        MigrationView()
-                    } label: {
-                        card(
-                            "home.card.migration",
-                            detail: "home.card.migration_detail",
-                            icon: "arrow.left.arrow.right.square.fill"
-                        )
-                    }
-                    .badge(taskCenter.pendingResumes.count)
-                } header: {
-                    Text(language.text("home.section.data"))
-                }
-
-                Section {
-                    ForEach(HubCatalog.newToolboxItems()) { item in
-                        NavigationLink {
-                            HubDestinationView(
-                                itemID: item.id,
-                                onSelectTab: onSelectTab,
-                                onOpenSettings: onOpenSettings,
-                                onOpenLogs: onOpenLogs
-                            )
-                        } label: {
-                            HubItemRowLabel(
-                                title: language.text(item.titleKey),
-                                detail: language.text(item.detailKey),
-                                icon: item.icon
-                            )
-                        }
-                    }
-                } header: {
-                    Text(language.text("home.section.toolbox"))
-                }
-
-                Section {
-                    NavigationLink {
-                        LogView()
-                    } label: {
-                        card(
-                            "home.card.logs",
-                            detail: "home.card.logs_detail",
-                            icon: "apple.terminal.fill"
-                        )
-                    }
-
-                    NavigationLink {
-                        AcknowledgementsView()
-                    } label: {
-                        card(
-                            "home.card.ack",
-                            detail: "home.card.ack_detail",
-                            icon: "heart.text.square.fill"
-                        )
-                    }
-
-                    NavigationLink {
-                        CompassContactView()
-                    } label: {
-                        card(
-                            "home.card.contact",
-                            detail: "home.card.contact_detail",
-                            icon: "headphones"
-                        )
-                    }
-
-                    RespringButton()
-
-                    Button(action: onOpenSettings) {
-                        card(
-                            "home.card.settings",
-                            detail: "home.card.settings_detail",
-                            icon: "gear"
-                        )
-                    }
-                    .buttonStyle(.plain)
-                } header: {
-                    Text(language.text("home.section.about"))
-                }
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 24)
+                    .frame(maxWidth: 600)
+                    .frame(maxWidth: .infinity)
                 }
             }
-            .listStyle(.insetGrouped)
-            .scrollContentBackground(.hidden)
             .background(AppTheme.pageBackground.ignoresSafeArea())
-            .listRowBackground(AppTheme.cardFill)
-            .navigationTitle(language.text("tab.features"))
+            .navigationTitle(language.text("tab.tools"))
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(
-                text: $searchText,
-                placement: .navigationBarDrawer(displayMode: .always),
-                prompt: Text(language.text("hub.search_prompt"))
-            )
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarBackground(Color(white: 0.06), for: .navigationBar)
             .opacity(entranceShown ? 1 : 0)
             .offset(y: entranceShown ? 0 : 10)
             .onAppear {
@@ -378,116 +99,319 @@ struct FeatureHubView: View {
         }
     }
 
+    // MARK: - Category selector
+
+    private var categoryBar: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(ToolCategory.allCases) { category in
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            selectedCategory = category
+                        }
+                    } label: {
+                        Text(language.text(category.labelKey))
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(selectedCategory == category ? Color.black : Color.white)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 9)
+                            .background(
+                                Capsule(style: .continuous)
+                                    .fill(selectedCategory == category ? AppTheme.accent : Color(white: 0.10))
+                            )
+                            .overlay(
+                                Capsule(style: .continuous)
+                                    .strokeBorder(
+                                        selectedCategory == category ? Color.clear : Color.white.opacity(0.08),
+                                        lineWidth: 0.5
+                                    )
+                            )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 16)
+        }
+    }
+
+    private func isShown(_ category: ToolCategory) -> Bool {
+        selectedCategory == .all || selectedCategory == category
+    }
+
+    @ViewBuilder
+    private func group<Content: View>(
+        _ category: ToolCategory,
+        titleKey: String,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        if isShown(category) {
+            VStack(spacing: 10) {
+                if selectedCategory == .all {
+                    sectionTitle(language.text(titleKey))
+                }
+                content()
+            }
+        }
+    }
+
+    private func sectionTitle(_ text: String) -> some View {
+        Text(text)
+            .font(.caption.weight(.medium))
+            .textCase(.uppercase)
+            .tracking(0.5)
+            .foregroundStyle(Color(white: 0.45))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 4)
+    }
+
+    // MARK: - Card groups
+
+    @ViewBuilder
+    private var deviceCards: some View {
+        link(PersonalizationHubView(), "home.card.personalization", "home.card.personalization_detail", "paintpalette.fill")
+        link(GestaltCardsView(), "home.card.gestalt", "home.card.gestalt_detail", "cpu.fill")
+        link(KeypadThemeView(), "home.card.keypad", "home.card.keypad_detail", "keyboard")
+        link(SupervisedModeView(), "home.card.supervised", "home.card.supervised_detail", "checkmark.shield")
+        link(SystemSettingsView(), "home.card.systemsettings", "home.card.systemsettings_detail", "text.bubble")
+        link(LaunchArtworkView(), "home.card.launchartwork", "home.card.launchartwork_detail", "photo.on.rectangle.angled")
+        link(
+            WallpaperLabView(onOpenSettings: onOpenSettings, onOpenLogs: onOpenLogs),
+            "home.card.wallpapers",
+            "home.card.wallpapers_detail",
+            "photo.on.rectangle.angled"
+        )
+    }
+
+    @ViewBuilder
+    private var appCards: some View {
+        link(
+            PatchProjectsView(onOpenSettings: onOpenSettings, onOpenLogs: onOpenLogs),
+            "home.card.patches",
+            "home.card.patches_detail",
+            "square.stack.3d.up.fill"
+        )
+        link(
+            RepositoryNewView(onOpenSettings: onOpenSettings, onOpenLogs: onOpenLogs),
+            "home.card.market",
+            "home.card.market_detail",
+            "sparkles"
+        )
+        link(
+            RepositorySourcesView(onOpenSettings: onOpenSettings, onOpenLogs: onOpenLogs),
+            "home.card.sources",
+            "home.card.sources_detail",
+            "shippingbox.fill"
+        )
+    }
+
+    @ViewBuilder
+    private var dataCards: some View {
+        link(
+            HubDestinationView(itemID: "e_files", onOpenSettings: onOpenSettings, onOpenLogs: onOpenLogs),
+            "home.card.files",
+            "home.card.files_detail",
+            "folder.fill"
+        )
+        link(
+            HubDestinationView(itemID: "e_search", onOpenSettings: onOpenSettings, onOpenLogs: onOpenLogs),
+            "home.card.search",
+            "home.card.search_detail",
+            "magnifyingglass"
+        )
+        link(
+            HubDestinationView(itemID: "e_cleaner", onOpenSettings: onOpenSettings, onOpenLogs: onOpenLogs),
+            "home.card.cleaner",
+            "home.card.cleaner_detail",
+            "sparkles"
+        )
+        link(NotificationSoundView(), "home.card.sounds", "home.card.sounds_detail", "speaker.wave.2.fill")
+        link(BackupCenterView(), "home.card.backups", "home.card.backups_detail", "externaldrive.fill")
+        link(WiFiShareView(), "home.card.wifishare", "home.card.wifishare_detail", "wifi")
+        link(AdCacheBlockerView(), "home.card.adlock", "home.card.adlock_detail", "megaphone.fill")
+        link(AppSaveBackupView(), "home.card.savebackups", "home.card.savebackups_detail", "arrow.down.doc.fill")
+        link(FileReplaceView(), "home.card.filereplace", "home.card.filereplace_detail", "arrow.triangle.2.circlepath")
+        link(
+            MigrationView(),
+            "home.card.migration",
+            "home.card.migration_detail",
+            "arrow.left.arrow.right.square.fill",
+            badge: taskCenter.pendingResumes.count
+        )
+    }
+
+    @ViewBuilder
+    private var toolboxCards: some View {
+        ForEach(HubCatalog.newToolboxItems()) { item in
+            NavigationLink {
+                HubDestinationView(
+                    itemID: item.id,
+                    onSelectTab: onSelectTab,
+                    onOpenSettings: onOpenSettings,
+                    onOpenLogs: onOpenLogs
+                )
+            } label: {
+                toolCard(
+                    title: language.text(item.titleKey),
+                    detail: language.text(item.detailKey),
+                    icon: item.icon
+                )
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    @ViewBuilder
+    private var aboutCards: some View {
+        link(LogView(), "home.card.logs", "home.card.logs_detail", "apple.terminal.fill")
+        link(AcknowledgementsView(), "home.card.ack", "home.card.ack_detail", "heart.text.square.fill")
+        RespringButton()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+            .appCardBackground(cornerRadius: 16)
+        Button(action: onOpenSettings) {
+            toolCard(
+                title: language.text("home.card.settings"),
+                detail: language.text("home.card.settings_detail"),
+                icon: "gear"
+            )
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: - Search
+
     private var isSearching: Bool {
         !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     @ViewBuilder
-    private var searchResultsSection: some View {
+    private var searchResults: some View {
         let results = HubSearchCore.search(
             HubCatalog.allGlobalSearchItems(),
             query: searchText,
             textForKey: { language.text($0) }
         )
-        Section {
-            if results.isEmpty {
-                Text(language.text("hub.search_empty"))
-                    .foregroundStyle(.secondary)
-            } else {
-                ForEach(results) { item in
-                    if item.id == "e_settings" {
-                        Button {
-                            searchText = ""
-                            onOpenSettings()
-                        } label: {
-                            HubItemRowLabel(
-                                title: language.text(item.titleKey),
-                                detail: language.text(item.detailKey) + " · " + language.text("hub.open_settings_hint"),
-                                icon: item.icon
-                            )
-                        }
-                        .buttonStyle(.plain)
-                    } else if let tabAction = HubCatalog.tabForExistingItem(item.id, onSelectTab: onSelectTab) {
-                        Button {
-                            searchText = ""
-                            tabAction()
-                        } label: {
-                            HubItemRowLabel(
-                                title: language.text(item.titleKey),
-                                detail: language.text(item.detailKey) + " · " + language.text("hub.switch_tab_hint"),
-                                icon: item.icon
-                            )
-                        }
-                        .buttonStyle(.plain)
-                    } else {
-                        NavigationLink {
-                            HubDestinationView(
-                                itemID: item.id,
-                                onSelectTab: onSelectTab,
-                                onOpenSettings: onOpenSettings,
-                                onOpenLogs: onOpenLogs
-                            )
-                        } label: {
-                            HubItemRowLabel(
-                                title: language.text(item.titleKey),
-                                detail: language.text(item.detailKey),
-                                icon: item.icon
-                            )
-                        }
-                    }
-                }
-            }
-        } header: {
-            Text(language.text("hub.search_results"))
-        }
-    }
-
-    private var headerCard: some View {
-        HStack(spacing: 12) {
-            AppLogo(size: 46)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text("3106")
-                    .font(.callout.weight(.semibold))
-                Text(language.text("home.header_subtitle"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            Spacer()
-
-            Text("v\(appVersion)")
-                .font(.caption2)
+        sectionTitle(language.text("hub.search_results"))
+        if results.isEmpty {
+            Text(language.text("hub.search_empty"))
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 8)
         }
-        .padding(14)
-        .frame(maxWidth: .infinity)
-        .appCardBackground()
-    }
-
-    private func card(
-        _ titleKey: String,
-        detail: String,
-        icon: String
-    ) -> some View {
-        HStack(spacing: 12) {
-            AppRowIcon(systemName: icon)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(language.text(titleKey))
-                    .foregroundStyle(.primary)
-                Text(language.text(detail))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+        ForEach(results) { item in
+            if item.id == "e_settings" {
+                Button {
+                    searchText = ""
+                    onOpenSettings()
+                } label: {
+                    toolCard(
+                        title: language.text(item.titleKey),
+                        detail: language.text(item.detailKey) + " · " + language.text("hub.open_settings_hint"),
+                        icon: item.icon
+                    )
+                }
+                .buttonStyle(.plain)
+            } else {
+                NavigationLink {
+                    HubDestinationView(
+                        itemID: item.id,
+                        onSelectTab: onSelectTab,
+                        onOpenSettings: onOpenSettings,
+                        onOpenLogs: onOpenLogs
+                    )
+                } label: {
+                    toolCard(
+                        title: language.text(item.titleKey),
+                        detail: language.text(item.detailKey),
+                        icon: item.icon
+                    )
+                }
+                .buttonStyle(.plain)
             }
         }
-        .padding(.vertical, 2)
     }
 
-    private var appVersion: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
+    // MARK: - Card components
+
+    private func link<Destination: View>(
+        _ destination: Destination,
+        _ titleKey: String,
+        _ detailKey: String,
+        _ icon: String,
+        badge: Int = 0
+    ) -> some View {
+        NavigationLink {
+            destination
+        } label: {
+            toolCard(
+                title: language.text(titleKey),
+                detail: language.text(detailKey),
+                icon: icon,
+                badge: badge
+            )
+        }
+        .buttonStyle(.plain)
     }
 
-    private var appGroupText: String {
-        SandboxAccess.appGroup ?? language.text("home.app_group_missing")
+    /// Compact utility card: circular icon well, title and detail, optional
+    /// count badge, and the chevron inside the card.
+    private func toolCard(title: String, detail: String, icon: String, badge: Int = 0) -> some View {
+        HStack(spacing: 14) {
+            ZStack {
+                Circle()
+                    .fill(Color(white: 0.10))
+                    .frame(width: 44, height: 44)
+                Image(systemName: icon)
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(AppTheme.accent)
+            }
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(.callout.weight(.medium))
+                    .foregroundStyle(.primary)
+                    .multilineTextAlignment(.leading)
+                Text(detail)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.leading)
+            }
+
+            Spacer(minLength: 8)
+
+            if badge > 0 {
+                Text("\(badge)")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 2)
+                    .background(AppTheme.accent, in: Capsule())
+            }
+
+            Image(systemName: "chevron.right")
+                .font(.caption.weight(.medium))
+                .foregroundStyle(Color(white: 0.3))
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .appCardBackground(cornerRadius: 16)
+    }
+}
+
+/// Files utility, pushed from Tools. Owns its own file-tab session so the
+/// browser state lives as long as the page, without a bottom tab.
+struct ToolFilesView: View {
+    @State private var session = FilesTabSession()
+    var onOpenSettings: () -> Void = {}
+    var onOpenLogs: () -> Void = {}
+
+    var body: some View {
+        AppDataBrowserView(
+            tabSession: $session,
+            onOpenSettings: onOpenSettings,
+            onOpenLogs: onOpenLogs
+        )
     }
 }

@@ -32,7 +32,7 @@ struct RepositoryHomeView: View {
                 await store.refreshAllAndWait()
                 rebuildFeed()
             }
-            .navigationTitle("3106")
+            .navigationTitle("Compass")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 AppUtilityToolbar(
@@ -244,23 +244,76 @@ struct RepositoryNewView: View {
     @State private var packages: [RepositoryPackageRecord] = []
     @State private var showSimulatedPackageDetail = false
     @State private var simulatedPackageDetailGate = OneShotPresentationGate()
+    @State private var selectedCategoryID: String?
 
     let onOpenSettings: () -> Void
     let onOpenLogs: () -> Void
 
+    /// Only authorized general-purpose kinds are listed, so the Load lifecycle
+    /// never meets a patch package on this surface.
+    private var loadablePackages: [RepositoryPackageRecord] {
+        packages.filter { PackageInstallStateMapper.isLoadable($0.package.kind) }
+    }
+
+    private var categoryGroups: [RepositoryTagGroup] {
+        PackageRepositoryTagIndex.groups(for: loadablePackages.map { $0.package })
+    }
+
+    private var visiblePackages: [RepositoryPackageRecord] {
+        guard let selectedID = selectedCategoryID,
+              let group = categoryGroups.first(where: { $0.id == selectedID }) else {
+            return loadablePackages
+        }
+        let members = Set(group.packages.map { $0.id })
+        return loadablePackages.filter { members.contains($0.package.id) }
+    }
+
+    private var categoryBar: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                categoryChip(title: language.text("repository.category_all"), categoryID: nil)
+                ForEach(categoryGroups) { group in
+                    categoryChip(title: group.name, categoryID: group.id)
+                }
+            }
+            .padding(.horizontal, 16)
+        }
+    }
+
+    private func categoryChip(title: String, categoryID: String?) -> some View {
+        let selected = selectedCategoryID == categoryID
+        return Button {
+            selectedCategoryID = categoryID
+        } label: {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(selected ? Color.white : Color.secondary)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .background(selected ? AppTheme.accent : AppTheme.cardFill, in: Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+
     var body: some View {
         NavigationStack {
             List {
-                if packages.isEmpty {
+                if visiblePackages.isEmpty {
                     Section {
                         emptyState
                     }
                 } else {
                     Section {
-                        ForEach(packages) { record in
-                            NavigationLink(value: record) {
-                                RepositoryNewPackageRow(record: record)
-                            }
+                        categoryBar
+                            .listRowBackground(Color.clear)
+                            .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                    }
+                    Section {
+                        ForEach(visiblePackages) { record in
+                            PackageLoadCard(record: record)
+                                .listRowBackground(Color.clear)
+                                .listRowSeparator(.hidden)
+                                .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
                         }
                     }
                 }
@@ -570,42 +623,5 @@ private struct RepositoryCardButtonStyle: ButtonStyle {
                 reduceMotion ? nil : .easeOut(duration: 0.12),
                 value: configuration.isPressed
             )
-    }
-}
-
-private struct RepositoryNewPackageRow: View {
-    @Environment(\.appLanguage) private var language
-    let record: RepositoryPackageRecord
-
-    var body: some View {
-        HStack(spacing: 12) {
-            RepositoryPackageIcon(package: record.package, size: 38)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(record.package.name)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.primary)
-                    .lineLimit(2)
-                Text(language.text(
-                    "repository.home_package_meta",
-                    record.package.author,
-                    record.sourceName
-                ))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-            }
-            Spacer(minLength: 8)
-            if let publishedAt = record.package.publishedAt {
-                Text(
-                    publishedAt,
-                    format: .dateTime.day().month(.abbreviated)
-                )
-                .font(.caption2.weight(.medium))
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.trailing)
-            }
-        }
-        .padding(.vertical, 3)
-        .accessibilityElement(children: .combine)
     }
 }

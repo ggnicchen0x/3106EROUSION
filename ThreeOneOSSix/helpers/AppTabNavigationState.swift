@@ -10,6 +10,11 @@ enum AppSection: Int, CaseIterable, Identifiable {
     case cleaner
     case wallpapers
     case backup
+    // Original Compass tab bar destinations (raw values appended so saved
+    // state for the sections above stays valid).
+    case tools
+    case profile
+    case support
 
     var id: Int { rawValue }
 }
@@ -17,7 +22,7 @@ enum AppSection: Int, CaseIterable, Identifiable {
 extension AppSection {
     var titleKey: String {
         switch self {
-        case .home: return "tab.features"
+        case .home: return "tab.home"
         case .new: return "tab.new"
         case .sources: return "tab.sources"
         case .installed: return "tab.installed"
@@ -26,12 +31,18 @@ extension AppSection {
         case .cleaner: return "tab.cleaner"
         case .wallpapers: return "tab.wallpapers"
         case .backup: return "tab.backup"
+        case .tools: return "tab.tools"
+        case .profile: return "tab.profile"
+        case .support: return "tab.support"
         }
     }
 
     var systemImage: String {
         switch self {
-        case .home: return "square.grid.2x2.fill"
+        case .tools: return "wrench.and.screwdriver.fill"
+        case .profile: return "person.fill"
+        case .support: return "headphones"
+        case .home: return "house.fill"
         case .new: return "clock.fill"
         case .sources: return "shippingbox.fill"
         case .installed: return "tray.full.fill"
@@ -95,22 +106,29 @@ struct FeatureVisibility: Equatable {
     let selectedSections: [AppSection]
     let wallpapersSupported: Bool
     let developerModeEnabled: Bool
+    /// Signed-in sessions get the Tools tab; signed-out sessions do not.
+    let isSignedIn: Bool
 
     init(
         selectedSections: [AppSection],
         wallpapersSupported: Bool,
-        developerModeEnabled: Bool
+        developerModeEnabled: Bool,
+        isSignedIn: Bool
     ) {
         self.selectedSections = selectedSections
         self.wallpapersSupported = wallpapersSupported
         self.developerModeEnabled = developerModeEnabled
+        self.isSignedIn = isSignedIn
     }
 
     var visibleSections: [AppSection] {
-        // Fixed product shape: 功能 / 文件 / 搜索 / 清理 / 备份. Wallpapers,
-        // repository and patch entry points live inside the feature hub
-        // instead of the tab bar.
-        [.home, .files, .search, .cleaner, .backup]
+        // Original Compass bottom bar. Signed out: Home, Profile, Support.
+        // Signed in: Home, Tools, Profile, Support. Files, Search, Cleaner,
+        // Backup and the other utilities live in Tools.
+        if isSignedIn {
+            return [.home, .tools, .profile, .support]
+        }
+        return [.home, .profile, .support]
     }
 
     func isVisible(_ section: AppSection) -> Bool {

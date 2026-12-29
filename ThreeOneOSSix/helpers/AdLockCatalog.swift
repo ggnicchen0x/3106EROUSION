@@ -251,6 +251,7 @@ enum AdLockCatalog {
     /// Bundle IDs that must never be scanned or locked.
     static let protectedBundleIDs: Set<String> = [
         "com.qingtang.3106",
+        "com.compass.app",
         "com.jbdotparty.Erosion",
         "com.apple.PosterBoard",
         "com.apple.springboard",

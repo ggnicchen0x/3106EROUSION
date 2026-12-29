@@ -87,13 +87,12 @@
 		C07F09EF73BE46778F9EE07E /* CFXCallToneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48B09688222247CAAF55C73C /* CFXCallToneView.swift */; };
 		F4F8992FEE694DD2BA6AB32E /* CFXCallToneStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E166815D51349A7B604226C /* CFXCallToneStore.swift */; };
 		08C364C96C9640E9AE8E534E /* CFXCallToneCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 690AC92921B24E8BA791805F /* CFXCallToneCore.swift */; };
-		875D3EDA70B74DCA85CF240F /* FXUIComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A83A2F27232486C9D6B4FC3 /* FXUIComponents.swift */; };
-		7F772D19104F4D82A260AA11 /* FXLayoutCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 862A4D5F9BE046ADA0C0CB2A /* FXLayoutCore.swift */; };
 		3105A200 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105A020; };
 		3105A201 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105A021; };
 		3105A203 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105A023; };
 		3105A204 /* LogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105A024; };
 		3105A205 /* Utils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105A025; };
+		5C0FBB2A1E7A4D3B9F00A102 /* BuildProvenance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C0FBB2A1E7A4D3B9F00A101 /* BuildProvenance.swift */; };
 		3105A206 /* SBX.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105A026; };
 		3105A207 /* MG.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105A027; };
 		3105A209 /* bad_query.c in Sources */ = {isa = PBXBuildFile; fileRef = 3105A029; };
@@ -153,8 +152,17 @@
 		3105D24C /* WiFiShareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105D14C; };
 		3105D24D /* UnlockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105D14D; };
 		3106Z101 /* CompassSplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y101; };
-		3106Z102 /* CompassLoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y102; };
+		3106Z102 /* CompassScreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y102; };
 		3106Z103 /* CompassContactView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y103; };
+		3106Z1A1 /* CompassHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y1A1; };
+		3106Z201 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y201; };
+		3106Z202 /* CompassAuthConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y202; };
+		3106Z203 /* CompassAuthModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y203; };
+		3106Z204 /* CompassNetworkClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y204; };
+		3106Z205 /* CompassDeviceIdentityService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y205; };
+		3106Z206 /* CompassAuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y206; };
+		3106Z207 /* CompassStatusBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y207; };
+		3106Z208 /* CompassLicenseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y208; };
 		3105D24E /* UnlockBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105D14E; };
 		3106Q101 /* LaunchServicesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Q100; };
 		3105B214 /* PatchProjectModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105B114; };
@@ -225,7 +233,10 @@
 		3105K200 /* FileBrowserMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105K100; };
 		3105L200 /* PackageRepositoryModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105L100; };
 		3105L201 /* PackageRepositoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105L101; };
+		3105M301 /* PackageInstallState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105M401; };
+		3105M302 /* PackageDownloadPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105M402; };
 		3105L202 /* RepositoryMarketplaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105L102; };
+		3105M303 /* PackageLoadCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105M403; };
 		3105L203 /* RepositoryHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105L103; };
 		3105L204 /* RepositorySourcesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105L104; };
 		3105L205 /* RepositoryPresentationSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105L105; };
@@ -370,6 +381,7 @@
 		3105A023 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		3105A024 /* LogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogView.swift; sourceTree = "<group>"; };
 		3105A025 /* Utils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Utils.swift; sourceTree = "<group>"; };
+		5C0FBB2A1E7A4D3B9F00A101 /* BuildProvenance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuildProvenance.swift; sourceTree = "<group>"; };
 		3105A026 /* SBX.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SBX.swift; sourceTree = "<group>"; };
 		3105A027 /* MG.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MG.swift; sourceTree = "<group>"; };
 		3105A029 /* bad_query.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = bad_query.c; sourceTree = "<group>"; };
@@ -450,8 +462,17 @@
 		3105D14C /* WiFiShareView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WiFiShareView.swift; sourceTree = "<group>"; };
 		3105D14D /* UnlockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnlockView.swift; sourceTree = "<group>"; };
 		3106Y101 /* CompassSplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassSplashView.swift; sourceTree = "<group>"; };
-		3106Y102 /* CompassLoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassLoginView.swift; sourceTree = "<group>"; };
+		3106Y102 /* CompassScreenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassScreenView.swift; sourceTree = "<group>"; };
 		3106Y103 /* CompassContactView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassContactView.swift; sourceTree = "<group>"; };
+		3106Y1A1 /* CompassHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassHomeView.swift; sourceTree = "<group>"; };
+		3106Y201 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
+		3106Y202 /* CompassAuthConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassAuthConfiguration.swift; sourceTree = "<group>"; };
+		3106Y203 /* CompassAuthModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassAuthModels.swift; sourceTree = "<group>"; };
+		3106Y204 /* CompassNetworkClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassNetworkClient.swift; sourceTree = "<group>"; };
+		3106Y205 /* CompassDeviceIdentityService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassDeviceIdentityService.swift; sourceTree = "<group>"; };
+		3106Y206 /* CompassAuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassAuthService.swift; sourceTree = "<group>"; };
+		3106Y207 /* CompassStatusBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassStatusBanner.swift; sourceTree = "<group>"; };
+		3106Y208 /* CompassLicenseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassLicenseView.swift; sourceTree = "<group>"; };
 		3105D14E /* UnlockBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnlockBanner.swift; sourceTree = "<group>"; };
 		3106Q100 /* LaunchServicesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchServicesStore.swift; sourceTree = "<group>"; };
 		3105B114 /* PatchProjectModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PatchProjectModels.swift; sourceTree = "<group>"; };
@@ -524,7 +545,10 @@
 		3105K100 /* FileBrowserMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileBrowserMetadata.swift; sourceTree = "<group>"; };
 		3105L100 /* PackageRepositoryModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackageRepositoryModels.swift; sourceTree = "<group>"; };
 		3105L101 /* PackageRepositoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackageRepositoryStore.swift; sourceTree = "<group>"; };
+		3105M401 /* PackageInstallState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackageInstallState.swift; sourceTree = "<group>"; };
+		3105M402 /* PackageDownloadPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackageDownloadPolicy.swift; sourceTree = "<group>"; };
 		3105L102 /* RepositoryMarketplaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepositoryMarketplaceView.swift; sourceTree = "<group>"; };
+		3105M403 /* PackageLoadCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackageLoadCard.swift; sourceTree = "<group>"; };
 		3105L103 /* RepositoryHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepositoryHomeView.swift; sourceTree = "<group>"; };
 		3105L104 /* RepositorySourcesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepositorySourcesView.swift; sourceTree = "<group>"; };
 		3105L105 /* RepositoryPresentationSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepositoryPresentationSupport.swift; sourceTree = "<group>"; };
@@ -926,6 +950,7 @@
 				3105E107 /* AppCardList.swift */,
 				3105F108 /* OnboardingView.swift */,
 				3105L102 /* RepositoryMarketplaceView.swift */,
+				3105M403 /* PackageLoadCard.swift */,
 				3105L103 /* RepositoryHomeView.swift */,
 				3105L104 /* RepositorySourcesView.swift */,
 				3106B101 /* BackupCenterView.swift */,
@@ -952,8 +977,11 @@
 				3105D14D /* UnlockView.swift */,
 				3105D14E /* UnlockBanner.swift */,
 				3106Y101 /* CompassSplashView.swift */,
-				3106Y102 /* CompassLoginView.swift */,
+				3106Y102 /* CompassScreenView.swift */,
 				3106Y103 /* CompassContactView.swift */,
+				3106Y1A1 /* CompassHomeView.swift */,
+				3106Y207 /* CompassStatusBanner.swift */,
+				3106Y208 /* CompassLicenseView.swift */,
 			);
 			path = views;
 			sourceTree = "<group>";
@@ -974,6 +1002,8 @@
 				3105K100 /* FileBrowserMetadata.swift */,
 				3105L100 /* PackageRepositoryModels.swift */,
 				3105L101 /* PackageRepositoryStore.swift */,
+				3105M401 /* PackageInstallState.swift */,
+				3105M402 /* PackageDownloadPolicy.swift */,
 				3105L105 /* RepositoryPresentationSupport.swift */,
 				3105A113 /* SupportPolicy.swift */,
 				3105D140 /* LanguageResolver.swift */,
@@ -1050,6 +1080,7 @@
 				3105J203 /* DisplayIdentity.m */,
 				3105J205 /* DisplayIdentityAttribution.swift */,
 				3105A025 /* Utils.swift */,
+				5C0FBB2A1E7A4D3B9F00A101 /* BuildProvenance.swift */,
 				3105A026 /* SBX.swift */,
 				3105A027 /* MG.swift */,
 				3106B100 /* BackupCenter.swift */,
@@ -1075,6 +1106,12 @@
 				3106T326 /* SQLiteIntegrityService.swift */,
 				3106T327 /* StoreIconFallbackService.swift */,
 				3106T328 /* AppUpdateChecker.swift */,
+				3106Y201 /* KeychainStore.swift */,
+				3106Y202 /* CompassAuthConfiguration.swift */,
+				3106Y203 /* CompassAuthModels.swift */,
+				3106Y204 /* CompassNetworkClient.swift */,
+				3106Y205 /* CompassDeviceIdentityService.swift */,
+				3106Y206 /* CompassAuthService.swift */,
 				3106R100 /* Respring.swift */,
 				3106M100 /* MobileGestaltService.swift */,
 				3106M102 /* KeypadThemeService.swift */,
@@ -1177,6 +1214,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5C0FBB2A1E7A4D3B9F00A102 /* BuildProvenance.swift in Sources */,
 				A4735C53CCC54EC3B7FB349F /* PersonalizationHubView.swift in Sources */,
 				04B7230C7F054B0F8056CF49 /* HubSearchCore.swift in Sources */,
 				0721C5EDB7DD4D7E882B2626 /* DeepSlimmingView.swift in Sources */,
@@ -1254,8 +1292,6 @@
 				C07F09EF73BE46778F9EE07E /* CFXCallToneView.swift in Sources */,
 				F4F8992FEE694DD2BA6AB32E /* CFXCallToneStore.swift in Sources */,
 				08C364C96C9640E9AE8E534E /* CFXCallToneCore.swift in Sources */,
-				875D3EDA70B74DCA85CF240F /* FXUIComponents.swift in Sources */,
-				7F772D19104F4D82A260AA11 /* FXLayoutCore.swift in Sources */,
 				3105A200, 3105A201, 3105A203, 3105A204,
 				3105A205, 3105A206, 3105A207, 3105A209,
 				3106W200,
@@ -1347,7 +1383,10 @@
 				3105K200,
 				3105L200,
 				3105L201,
+				3105M301,
+				3105M302,
 				3105L202,
+				3105M303,
 				3105L203,
 				3105L204,
 				3105L205,
@@ -1424,6 +1463,15 @@
 				3106Z101,
 				3106Z102,
 				3106Z103,
+				3106Z1A1,
+				3106Z201,
+				3106Z202,
+				3106Z203,
+				3106Z204,
+				3106Z205,
+				3106Z206,
+				3106Z207,
+				3106Z208,
 				3105D24E,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1457,7 +1505,7 @@
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ThreeOneOSSix/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = 3106;
+				INFOPLIST_KEY_CFBundleDisplayName = Compass;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -1468,9 +1516,9 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.2.14;
+				MARKETING_VERSION = 1.1.2;
 				OTHER_LDFLAGS = "-lz";
-				PRODUCT_BUNDLE_IDENTIFIER = com.qingtang.3106;
+				PRODUCT_BUNDLE_IDENTIFIER = com.compass.app;
 				PRODUCT_NAME = 3106;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OBJC_BRIDGING_HEADER = "ThreeOneOSSix/ThreeOneOSSix-Bridging-Header.h";
@@ -1491,7 +1539,7 @@
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ThreeOneOSSix/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = 3106;
+				INFOPLIST_KEY_CFBundleDisplayName = Compass;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -1502,9 +1550,9 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.2.14;
+				MARKETING_VERSION = 1.1.2;
 				OTHER_LDFLAGS = "-lz";
-				PRODUCT_BUNDLE_IDENTIFIER = com.qingtang.3106;
+				PRODUCT_BUNDLE_IDENTIFIER = com.compass.app;
 				PRODUCT_NAME = 3106;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OBJC_BRIDGING_HEADER = "ThreeOneOSSix/ThreeOneOSSix-Bridging-Header.h";

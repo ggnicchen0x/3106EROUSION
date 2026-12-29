@@ -74,6 +74,7 @@ enum AVXVaultCore {
     ) -> Bool {
         let normalized = bundleID.lowercased()
         if normalized.contains("qingtang.3106") { return true }
+        if normalized.contains("compass.app") { return true }
         if let current = currentBundleID?.lowercased(), !current.isEmpty,
            normalized == current {
             return true

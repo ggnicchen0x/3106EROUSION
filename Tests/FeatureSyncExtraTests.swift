@@ -546,12 +546,12 @@ func runExtraKLX() {
     expectFalse(KLXCore.isEntryWithinBudget(uncompressedBytes: -1, remainingExpandedBytes: 1024), "negative entry size rejected")
     expect(KLXCore.fitsArchiveBudget(inputBytes: 1024, entryByteCounts: Array(repeating: 64, count: 256)), "256 small entries fit budget")
     expectFalse(KLXCore.fitsArchiveBudget(inputBytes: 1024, entryByteCounts: Array(repeating: 64, count: 257)), "257 entries exceed count budget")
-    expectFalse(KLXCore.fitsArchiveBudget(inputBytes: 1024, entryByteCounts: [25 * 1_048_576 / 2, 25 * 1_048_576 / 2]), "sum over 24MB rejected or per-entry cap caught")
+    expectFalse(KLXCore.fitsArchiveBudget(inputBytes: 1024, entryByteCounts: [Int64(25 * 1_048_576 / 2), Int64(25 * 1_048_576 / 2)]), "sum over 24MB rejected or per-entry cap caught")
     let sixBy3: [Int64] = Array(repeating: 4 * 1_048_576, count: 6)
 
     // Check exact 24MB boundary explicitly (6 * 4MB = 24MB, fits; plus 1 byte exceeds).
     expect(KLXCore.fitsArchiveBudget(inputBytes: 1024, entryByteCounts: sixBy3), "exact 24MB expanded sum allowed")
-    expectFalse(KLXCore.fitsArchiveBudget(inputBytes: 1024, entryByteCounts: [4 * 1_048_576, 4 * 1_048_576, 4 * 1_048_576, 4 * 1_048_576, 4 * 1_048_576, 4 * 1_048_576 - 1, 2]), "sum 24MB+1 rejected while every entry <= 4MB")
+    expectFalse(KLXCore.fitsArchiveBudget(inputBytes: 1024, entryByteCounts: [Int64(4 * 1_048_576), Int64(4 * 1_048_576), Int64(4 * 1_048_576), Int64(4 * 1_048_576), Int64(4 * 1_048_576), Int64(4 * 1_048_576 - 1), 2]), "sum 24MB+1 rejected while every entry <= 4MB")
 
     // 4. ZIP entry whitelist & path safety
     expect(KLXCore.isWhitelistedArchivePath("0.png"), "0.png whitelisted")
@@ -2258,7 +2258,7 @@ func runExtraRMX() {
 
     let surge = RMXHubCore.buildSurgeModule(name: "3106 测试\"规则\n", domains: ["Example.COM/path", "bad,domain,inject", "*.custom.org"], policy: "My Group")
     expect(surge.contains("#!name=3106 测试规则"), "RMX Surge header uses sanitized custom name")
-    expect(surge.contains("#!category=3106"), "RMX Surge category is 3106")
+    expect(surge.contains("#!category=Compass"), "RMX Surge category is Compass")
     expectFalse(surge.lowercased().contains("erosion"), "RMX Surge template contains no upstream product name")
     expect(surge.contains("\n[General]\n"), "RMX Surge contains [General] section")
     expect(surge.contains("\n[Rule]\n"), "RMX Surge contains [Rule] section")
@@ -2634,7 +2634,7 @@ func runExtraDGZ() {
         manyFrames += "{\"imageIndex\":0,\"symbol\":\"s\(i)\"}"
     }
     manyFrames += "]}]}"
-    let manyReport = DGZCrashCore.parseIPS(Data(#"{"name":"A","bug_type":"309"}"#.utf8 + Data("\n".utf8) + Data(manyFrames.utf8)))
+    let manyReport = DGZCrashCore.parseIPS(Data(#"{"name":"A","bug_type":"309"}"#.utf8) + Data("\n".utf8) + Data(manyFrames.utf8))
     expect(manyReport?.topFrames.count == 5, "topFrames capped at 5")
 }
 

@@ -3,7 +3,7 @@ import Foundation
 /// Pure templates and escaping for cross-container routing rules and Safari bookmarks.
 /// Foundation-only so it can be verified by the macOS test harness.
 enum RMXHubCore {
-    static let defaultModuleName = "3106"
+    static let defaultModuleName = "Compass"
     static let defaultPolicyName = "PROXY"
     static let maxPolicyNameLength = 64
 
@@ -129,8 +129,8 @@ enum RMXHubCore {
 
         return """
         #!name=\(cleanName)
-        #!desc=由 3106 生成：保持国行 Siri 与普通话询问来电原因 (guzzoni) 真实 IP 直连，同时将 Apple Intelligence 隐私云计算、区域定位校验与视觉智能置顶分流至 \(cleanPolicy)。
-        #!category=3106
+        #!desc=由 Compass 生成：保持国行 Siri 与普通话询问来电原因 (guzzoni) 真实 IP 直连，同时将 Apple Intelligence 隐私云计算、区域定位校验与视觉智能置顶分流至 \(cleanPolicy)。
+        #!category=Compass
 
         [General]
         skip-proxy = %APPEND% guzzoni.apple.com

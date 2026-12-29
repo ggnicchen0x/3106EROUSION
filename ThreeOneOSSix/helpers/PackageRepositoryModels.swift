@@ -13,6 +13,7 @@ enum PackageRepositoryError: Error, Equatable {
     case packageIdentityMismatch
     case incompatiblePackage
     case importUnavailable
+    case insufficientStorage
 }
 
 extension PackageRepositoryError: LocalizedError {
@@ -29,6 +30,7 @@ extension PackageRepositoryError: LocalizedError {
         case .packageIdentityMismatch: return "repository.error.identity"
         case .incompatiblePackage: return "repository.error.incompatible"
         case .importUnavailable: return "repository.error.import_unavailable"
+        case .insufficientStorage: return "repository.error.insufficient_storage"
         }
     }
 
