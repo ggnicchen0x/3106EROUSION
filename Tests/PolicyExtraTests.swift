@@ -458,15 +458,18 @@ func runExtraTests_mg() {
         ], format: .binary, options: 0)
     }
     try! mgData(uuid: "UUID-A").write(to: mgFile)
+    // Compare against the exact bytes written, not a second serialization. CI
+    // logged equal byte counts with different content, which points to the
+    // binary plist being serialized differently on a second pass (not confirmed).
+    let mgWrittenBytes = try! Data(contentsOf: mgFile)
     let mgRecord = try! center.recordOriginalIfNeeded(target: mgFile, feature: .gestalt, reason: "mg-orig")
     BackupCenter.preRestoreValidator = { _, _ in throw BackupError.restoreFailed("hook-blocked") }
     expectThrowsAny("preRestoreValidator blocks MG restore") { try center.restore(mgRecord) }
     let mgAfterRefusal = (try? Data(contentsOf: mgFile)) ?? Data()
-    let mgExpected = mgData(uuid: "UUID-A")
-    if mgAfterRefusal != mgExpected {
-        print("MG diagnostic: after refused restore bytes=\(mgAfterRefusal.count) expected=\(mgExpected.count) readable=\((try? Data(contentsOf: mgFile)) != nil)")
+    if mgAfterRefusal != mgWrittenBytes {
+        print("MG diagnostic: after refused restore bytes=\(mgAfterRefusal.count) written=\(mgWrittenBytes.count)")
     }
-    expect(mgAfterRefusal == mgExpected, "failed MG restore leaves target unchanged")
+    expect(mgAfterRefusal == mgWrittenBytes, "failed MG restore leaves target unchanged")
     BackupCenter.preRestoreValidator = nil
     // Make disk UUID different from payload so basic fallback compatibility rejects.
     try! mgData(uuid: "UUID-B").write(to: mgFile)
