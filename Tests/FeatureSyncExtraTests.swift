@@ -2258,7 +2258,7 @@ func runExtraRMX() {
 
     let surge = RMXHubCore.buildSurgeModule(name: "3106 测试\"规则\n", domains: ["Example.COM/path", "bad,domain,inject", "*.custom.org"], policy: "My Group")
     expect(surge.contains("#!name=3106 测试规则"), "RMX Surge header uses sanitized custom name")
-    expect(surge.contains("#!category=3106"), "RMX Surge category is 3106")
+    expect(surge.contains("#!category=Compass"), "RMX Surge category is Compass")
     expectFalse(surge.lowercased().contains("erosion"), "RMX Surge template contains no upstream product name")
     expect(surge.contains("\n[General]\n"), "RMX Surge contains [General] section")
     expect(surge.contains("\n[Rule]\n"), "RMX Surge contains [Rule] section")
