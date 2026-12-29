@@ -92,6 +92,7 @@
 		3105A203 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105A023; };
 		3105A204 /* LogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105A024; };
 		3105A205 /* Utils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105A025; };
+		5C0FBB2A1E7A4D3B9F00A102 /* BuildProvenance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C0FBB2A1E7A4D3B9F00A101 /* BuildProvenance.swift */; };
 		3105A206 /* SBX.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105A026; };
 		3105A207 /* MG.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105A027; };
 		3105A209 /* bad_query.c in Sources */ = {isa = PBXBuildFile; fileRef = 3105A029; };
@@ -376,6 +377,7 @@
 		3105A023 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		3105A024 /* LogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogView.swift; sourceTree = "<group>"; };
 		3105A025 /* Utils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Utils.swift; sourceTree = "<group>"; };
+		5C0FBB2A1E7A4D3B9F00A101 /* BuildProvenance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuildProvenance.swift; sourceTree = "<group>"; };
 		3105A026 /* SBX.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SBX.swift; sourceTree = "<group>"; };
 		3105A027 /* MG.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MG.swift; sourceTree = "<group>"; };
 		3105A029 /* bad_query.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = bad_query.c; sourceTree = "<group>"; };
@@ -1066,6 +1068,7 @@
 				3105J203 /* DisplayIdentity.m */,
 				3105J205 /* DisplayIdentityAttribution.swift */,
 				3105A025 /* Utils.swift */,
+				5C0FBB2A1E7A4D3B9F00A101 /* BuildProvenance.swift */,
 				3105A026 /* SBX.swift */,
 				3105A027 /* MG.swift */,
 				3106B100 /* BackupCenter.swift */,
@@ -1199,6 +1202,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5C0FBB2A1E7A4D3B9F00A102 /* BuildProvenance.swift in Sources */,
 				A4735C53CCC54EC3B7FB349F /* PersonalizationHubView.swift in Sources */,
 				04B7230C7F054B0F8056CF49 /* HubSearchCore.swift in Sources */,
 				0721C5EDB7DD4D7E882B2626 /* DeepSlimmingView.swift in Sources */,

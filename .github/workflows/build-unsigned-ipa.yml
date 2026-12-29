@@ -45,31 +45,33 @@ jobs:
           echo "IPA_VERSION=${VERSION}" >> "$GITHUB_ENV"
           echo "IPA_BUILD=${BUILD}" >> "$GITHUB_ENV"
 
-      # Release-gate sentinel (issue #3): derive a >=16 byte string literal
-      # from the current source instead of maintaining a hardcoded constant.
-      # Swift -O inlines shorter interpolation fragments, so short probes are
-      # not reliable. Asserts the artifact was built from this source tree.
+      # Release gate: the packaged app must come from this source tree.
+      # 1. Version and build in the packaged Info.plist equal the source values.
+      # 2. The provenance token written in BuildProvenance.swift (always compiled,
+      #    and logged at launch) is present in the release binary. Read directly
+      #    with grep -a, not strings, so no tool output is lost to a closed pipe.
       - name: Verify artifact matches source
         run: |
           APP="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/3106.app"
-          # Pipe into sed, not head: head closes the pipe early, which makes grep die
-          # with SIGPIPE, and pipefail then fails the step. The `|| true` lets the
-          # explicit empty-check below report a missing sentinel instead.
-          SENTINEL=$(grep -rhoE '"[A-Za-z0-9_./=-]{16,}"' ThreeOneOSSix --include='*.swift' \
-            | LC_ALL=C sort -u | sed -n '1p' | tr -d '"') || true
-          if [[ -z "$SENTINEL" ]]; then
-            echo "FAIL: no >=16 byte source sentinel found" >&2
+          SRC_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" ThreeOneOSSix/Info.plist)
+          SRC_BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" ThreeOneOSSix/Info.plist)
+          ART_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Info.plist")
+          ART_BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/Info.plist")
+          if [[ "$SRC_VERSION" != "$ART_VERSION" || "$SRC_BUILD" != "$ART_BUILD" ]]; then
+            echo "FAIL: artifact $ART_VERSION ($ART_BUILD) != source $SRC_VERSION ($SRC_BUILD)" >&2
             exit 1
           fi
-          # -e: a sentinel may start with "-" (e.g. --reset-onboarding), which grep would
-          # otherwise parse as an option and exit 2 before matching anything.
-          COUNT=$(strings "$APP/3106" | grep -cF -e "$SENTINEL" || true)
+          SENTINEL=$(sed -n 's/.*static let token = "\([^"]*\)".*/\1/p' ThreeOneOSSix/helpers/BuildProvenance.swift | sed -n '1p')
+          if [[ "${#SENTINEL}" -lt 16 ]]; then
+            echo "FAIL: provenance token missing or too short in BuildProvenance.swift" >&2
+            exit 1
+          fi
+          COUNT=$(grep -a -c -F -e "$SENTINEL" "$APP/3106" || true)
           if [[ "$COUNT" -lt 1 ]]; then
-            echo "FAIL: release artifact missing source sentinel '$SENTINEL'" >&2
-            echo "The packaged binary does not match the current source tree." >&2
+            echo "FAIL: release binary does not contain provenance token '$SENTINEL'" >&2
             exit 1
           fi
-          echo "artifact sentinel OK (sentinel=$SENTINEL count=$COUNT)"
+          echo "artifact OK: version $ART_VERSION ($ART_BUILD), provenance token present (count=$COUNT)"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
