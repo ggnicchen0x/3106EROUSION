@@ -231,12 +231,10 @@ enum HubCatalog {
     /// For existing tab-switch cards in the hub: tapping from global search
     /// switches bottom tab directly instead of pushing a duplicate page.
     static func tabForExistingItem(_ id: String, onSelectTab: @escaping (AppSection) -> Void) -> (() -> Void)? {
-        switch id {
-        case "e_files": return { onSelectTab(.files) }
-        case "e_search": return { onSelectTab(.search) }
-        case "e_cleaner": return { onSelectTab(.cleaner) }
-        default: return nil
-        }
+        // Files, Search and Cleaner are Tools now, not bottom tabs: every
+        // result pushes its page through HubDestinationView.
+        _ = onSelectTab
+        return nil
     }
 }
 
@@ -283,6 +281,9 @@ struct HubDestinationView: View {
         case "e_wallpaper": WallpaperLabView(onOpenSettings: onOpenSettings, onOpenLogs: onOpenLogs)
         case "e_patches": PatchProjectsView(onOpenSettings: onOpenSettings, onOpenLogs: onOpenLogs)
         case "e_market": RepositoryNewView(onOpenSettings: onOpenSettings, onOpenLogs: onOpenLogs)
+        case "e_files": ToolFilesView(onOpenSettings: onOpenSettings, onOpenLogs: onOpenLogs)
+        case "e_search": RepositorySearchView(onOpenSettings: onOpenSettings, onOpenLogs: onOpenLogs)
+        case "e_cleaner": CleanerView(onOpenSettings: onOpenSettings)
         case "e_sources": RepositorySourcesView(onOpenSettings: onOpenSettings, onOpenLogs: onOpenLogs)
         case "e_sounds": NotificationSoundView()
         case "e_backups": BackupCenterView()

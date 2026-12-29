@@ -56,6 +56,9 @@
 "dashboard.features" = "기능";
 "dashboard.features_footer" = "앱 탐색에 표시하려면 정리 또는 배경화면을 켜세요.";
 "tab.home" = "홈";
+"tab.tools" = "도구";
+"tab.profile" = "프로필";
+"tab.support" = "지원";
 "tab.new" = "새로 만들기";
 "tab.files" = "파일";
 "tab.patches" = "패치";
@@ -1797,7 +1800,7 @@
 "unlock.kernel_unverified_build" = "현재 iOS 빌드 또는 칩이 검증된 커널 오프셋 허용 목록에 없어 기기 보호를 위해 커널 체인을 차단했습니다.";
 "sandbox.error.xpc_interrupted_4097" = "VoiceShortcuts XPC 연결이 중단되었습니다(4097). 추가 일괄 요청을 중단했습니다. 잠시 후 다시 시도하거나 기기를 재부팅해 주세요.";
 "hub.title" = "개인화 스튜디오";
-"hub.search_prompt" = "기능 검색(카드, 배지, 벨소리...)";
+"hub.search_prompt" = "기능 검색";
 "hub.search_results" = "검색 결과";
 "hub.search_empty" = "일치하는 기능이 없습니다. 다른 키워드를 입력해 보세요.";
 "hub.switch_tab_hint" = "하단 탭 전환";

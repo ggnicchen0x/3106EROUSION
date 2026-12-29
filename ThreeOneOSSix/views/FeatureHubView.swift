@@ -14,6 +14,13 @@ struct FeatureHubView: View {
     // Per-row @State animations would replay when List recycles rows.
     @State private var entranceShown = false
     @State private var searchText = ""
+    /// `.home` is the branded landing page (banners, header, device status).
+    /// `.tools` is the utility catalogue behind the Tools tab, with search.
+    enum Mode {
+        case home
+        case tools
+    }
+    var mode: Mode = .home
     let onSelectTab: (AppSection) -> Void
     let onOpenSettings: () -> Void
     let onOpenLogs: () -> Void
@@ -21,9 +28,10 @@ struct FeatureHubView: View {
     var body: some View {
         NavigationStack {
             List {
-                if isSearching {
+                if mode == .tools && isSearching {
                     searchResultsSection
                 } else {
+                if mode == .home {
                 if let maintenance = authService.maintenanceNotice {
                     Section {
                         CompassMaintenanceBanner(message: maintenance.message)
@@ -61,6 +69,11 @@ struct FeatureHubView: View {
                     }
 
                     LabeledContent(language.text("home.version"), value: appVersion)
+                    LabeledContent(language.text("dashboard.hardware_model"), value: AppInfo.displayMachineName)
+                    LabeledContent(
+                        language.text("settings.ios_version"),
+                        value: "\(AppInfo.osVersion) (\(AppInfo.osBuild))"
+                    )
                     LabeledContent(
                         language.text("home.backend"),
                         value: SandboxAccess.backend.displayName
@@ -79,6 +92,8 @@ struct FeatureHubView: View {
                 } header: {
                     Text(language.text("home.status"))
                 }
+                }
+                if mode == .tools {
 
                 Section {
                     NavigationLink {
@@ -201,8 +216,12 @@ struct FeatureHubView: View {
                 }
 
                 Section {
-                    Button {
-                        onSelectTab(.files)
+                    NavigationLink {
+                        HubDestinationView(
+                            itemID: "e_files",
+                            onOpenSettings: onOpenSettings,
+                            onOpenLogs: onOpenLogs
+                        )
                     } label: {
                         card(
                             "home.card.files",
@@ -210,10 +229,13 @@ struct FeatureHubView: View {
                             icon: "folder.fill"
                         )
                     }
-                    .buttonStyle(.plain)
 
-                    Button {
-                        onSelectTab(.search)
+                    NavigationLink {
+                        HubDestinationView(
+                            itemID: "e_search",
+                            onOpenSettings: onOpenSettings,
+                            onOpenLogs: onOpenLogs
+                        )
                     } label: {
                         card(
                             "home.card.search",
@@ -221,10 +243,13 @@ struct FeatureHubView: View {
                             icon: "magnifyingglass"
                         )
                     }
-                    .buttonStyle(.plain)
 
-                    Button {
-                        onSelectTab(.cleaner)
+                    NavigationLink {
+                        HubDestinationView(
+                            itemID: "e_cleaner",
+                            onOpenSettings: onOpenSettings,
+                            onOpenLogs: onOpenLogs
+                        )
                     } label: {
                         card(
                             "home.card.cleaner",
@@ -232,7 +257,6 @@ struct FeatureHubView: View {
                             icon: "sparkles"
                         )
                     }
-                    .buttonStyle(.plain)
 
                     NavigationLink {
                         NotificationSoundView()
@@ -350,16 +374,6 @@ struct FeatureHubView: View {
                         )
                     }
 
-                    NavigationLink {
-                        CompassContactView()
-                    } label: {
-                        card(
-                            "home.card.contact",
-                            detail: "home.card.contact_detail",
-                            icon: "headphones"
-                        )
-                    }
-
                     RespringButton()
 
                     Button(action: onOpenSettings) {
@@ -374,16 +388,17 @@ struct FeatureHubView: View {
                     Text(language.text("home.section.about"))
                 }
                 }
+                }
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             .background(AppTheme.pageBackground.ignoresSafeArea())
             .listRowBackground(AppTheme.cardFill)
-            .navigationTitle(language.text("tab.features"))
+            .navigationTitle(language.text(mode == .tools ? "tab.tools" : "tab.home"))
             .navigationBarTitleDisplayMode(.inline)
             .searchable(
+                if: mode == .tools,
                 text: $searchText,
-                placement: .navigationBarDrawer(displayMode: .always),
                 prompt: Text(language.text("hub.search_prompt"))
             )
             .opacity(entranceShown ? 1 : 0)
@@ -495,8 +510,11 @@ struct FeatureHubView: View {
                     )
                     Text(language.text(appState.isSupported ? "settings.supported" : "settings.unsupported"))
                         .font(.caption2.weight(.semibold))
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
                         .foregroundStyle(appState.isSupported ? AppTheme.statusGreen : .red)
                 }
+                .fixedSize(horizontal: true, vertical: false)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3)
                 .background(
@@ -508,6 +526,7 @@ struct FeatureHubView: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
+            .layoutPriority(1)
         }
         .padding(14)
         .frame(maxWidth: .infinity)
@@ -538,5 +557,37 @@ struct FeatureHubView: View {
 
     private var appGroupText: String {
         SandboxAccess.appGroup ?? language.text("home.app_group_missing")
+    }
+}
+private extension View {
+    /// Attaches the navigation-drawer search bar only when `condition` holds.
+    /// The Home page has no search; the Tools page does.
+    @ViewBuilder
+    func searchable(if condition: Bool, text: Binding<String>, prompt: Text) -> some View {
+        if condition {
+            self.searchable(
+                text: text,
+                placement: .navigationBarDrawer(displayMode: .always),
+                prompt: prompt
+            )
+        } else {
+            self
+        }
+    }
+}
+
+/// Files utility, pushed from Tools. Owns its own file-tab session so the
+/// browser state lives as long as the page, without a bottom tab.
+struct ToolFilesView: View {
+    @State private var session = FilesTabSession()
+    var onOpenSettings: () -> Void = {}
+    var onOpenLogs: () -> Void = {}
+
+    var body: some View {
+        AppDataBrowserView(
+            tabSession: $session,
+            onOpenSettings: onOpenSettings,
+            onOpenLogs: onOpenLogs
+        )
     }
 }

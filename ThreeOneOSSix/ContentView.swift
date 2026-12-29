@@ -217,6 +217,7 @@ struct ContentView: View {
         switch section {
         case .home:
             FeatureHubView(
+                mode: .home,
                 onSelectTab: { section in
                     tabNavigation.select(section.rawValue)
                 },
@@ -238,6 +239,23 @@ struct ContentView: View {
                 onOpenSettings: openSettings,
                 onOpenLogs: openLogs
             )
+        case .tools:
+            FeatureHubView(
+                mode: .tools,
+                onSelectTab: { section in
+                    tabNavigation.select(section.rawValue)
+                },
+                onOpenSettings: openSettings,
+                onOpenLogs: openLogs
+            )
+        case .profile:
+            NavigationStack {
+                CompassLicenseView()
+            }
+        case .support:
+            NavigationStack {
+                CompassContactView()
+            }
         case .files:
             AppDataBrowserView(
                 tabSession: filesTabSession,

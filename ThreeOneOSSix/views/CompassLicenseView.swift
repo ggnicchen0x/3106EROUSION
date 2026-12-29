@@ -124,8 +124,11 @@ struct CompassLicenseView: View {
 
                 PulsingDot(color: statusColor)
             }
-            .padding(.vertical, 4)
+            .padding(14)
+            .appCardBackground(cornerRadius: 16)
+            .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
         }
+        .listRowBackground(Color.clear)
     }
 
     private func sessionDetailsSection(_ session: CompassSession) -> some View {

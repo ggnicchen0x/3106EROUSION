@@ -60,6 +60,9 @@
 "dashboard.features" = "Tính năng";
 "dashboard.features_footer" = "Bật Dọn dẹp hoặc Hình nền để hiển thị tính năng đó trong thanh điều hướng.";
 "tab.home" = "Trang chủ";
+"tab.tools" = "Công cụ";
+"tab.profile" = "Hồ sơ";
+"tab.support" = "Hỗ trợ";
 "tab.new" = "Mới";
 "tab.files" = "Tệp";
 "tab.patches" = "Patch";
@@ -1832,7 +1835,7 @@
 "unlock.kernel_unverified_build" = "Bản build iOS hoặc chip này không nằm trong danh sách offset hạt nhân đã kiểm chứng. Đã từ chối chuỗi hạt nhân để bảo vệ thiết bị.";
 "sandbox.error.xpc_interrupted_4097" = "Kết nối VoiceShortcuts XPC bị gián đoạn (4097). Đã dừng các yêu cầu hàng loạt; hãy thử lại sau hoặc sau khi khởi động lại thiết bị.";
 "hub.title" = "Xưởng cá nhân hóa";
-"hub.search_prompt" = "Tìm tính năng (thẻ ví, huy hiệu, nhạc chuông...)";
+"hub.search_prompt" = "Tìm tính năng";
 "hub.search_results" = "Kết quả tìm kiếm";
 "hub.search_empty" = "Không tìm thấy tính năng phù hợp. Hãy thử từ khóa khác.";
 "hub.switch_tab_hint" = "Chuyển tab dưới cùng";

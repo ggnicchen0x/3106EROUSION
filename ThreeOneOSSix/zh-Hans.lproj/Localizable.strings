@@ -60,6 +60,9 @@
 "dashboard.features" = "功能";
 "dashboard.features_footer" = "开启清理或壁纸后，该功能才会显示在应用导航中。";
 "tab.home" = "主页";
+"tab.tools" = "工具";
+"tab.profile" = "我的";
+"tab.support" = "支持";
 "tab.new" = "最新";
 "tab.files" = "文件";
 "tab.patches" = "补丁";
@@ -1832,7 +1835,7 @@
 "unlock.kernel_unverified_build" = "当前 iOS build 或芯片不在已精确验证的内核偏移白名单中，已拒绝进入内核链以保护设备。";
 "sandbox.error.xpc_interrupted_4097" = "VoiceShortcuts 服务连接已中断（4097）。已停止继续批量请求，请稍后重试或重启设备后再试。";
 "hub.title" = "个性定制工坊";
-"hub.search_prompt" = "搜索功能（如：卡面、角标、铃声、panic）";
+"hub.search_prompt" = "搜索功能";
 "hub.search_results" = "搜索结果";
 "hub.search_empty" = "没有找到匹配的功能，换个关键词试试";
 "hub.switch_tab_hint" = "切换底部标签";

@@ -60,6 +60,9 @@
 "dashboard.features" = "Features";
 "dashboard.features_footer" = "Turn on Cleaner or Wallpapers to show it in the app navigation.";
 "tab.home" = "Home";
+"tab.tools" = "Tools";
+"tab.profile" = "Profile";
+"tab.support" = "Support";
 "tab.new" = "New";
 "tab.files" = "Files";
 "tab.patches" = "Patches";
@@ -1832,7 +1835,7 @@
 "unlock.kernel_unverified_build" = "This exact iOS build or chip is not in the verified kernel-offset allowlist. The kernel chain was refused to protect the device.";
 "sandbox.error.xpc_interrupted_4097" = "VoiceShortcuts XPC connection was interrupted (4097). Stopped further batch requests; try again shortly or after rebooting the device.";
 "hub.title" = "Personalization Studio";
-"hub.search_prompt" = "Search features (wallet, badge, ringtone...)";
+"hub.search_prompt" = "Search features";
 "hub.search_results" = "Search Results";
 "hub.search_empty" = "No matching features. Try another keyword.";
 "hub.switch_tab_hint" = "Switches bottom tab";

@@ -92,27 +92,9 @@ struct CompassLoginView: View {
 
     private var logoSection: some View {
         VStack(spacing: 16) {
-            ZStack {
-                Circle()
-                    .fill(
-                        RadialGradient(
-                            colors: [
-                                AppTheme.accent.opacity(0.3),
-                                AppTheme.accent.opacity(0.05),
-                                Color.clear
-                            ],
-                            center: .center,
-                            startRadius: 20,
-                            endRadius: 70
-                        )
-                    )
-                    .frame(width: 120, height: 120)
-
-                AppLogo(size: 72)
-                    .shadow(color: AppTheme.accent.opacity(0.4), radius: 20, y: 8)
-            }
-            .scaleEffect(logoScale)
-            .opacity(logoOpacity)
+            LoginCompassDial(size: 176)
+                .scaleEffect(logoScale)
+                .opacity(logoOpacity)
 
             VStack(spacing: 6) {
                 Text("Compass")
@@ -248,5 +230,94 @@ struct CompassLoginView: View {
                 }
             }
         }
+    }
+}
+
+/// Compass dial from the original lock screen, drawn as a visual only: tick
+/// ring, cardinal letters, red north marker and a centre reticle. It holds a
+/// fixed north-up heading, so it reads no sensors and gates nothing. It turns
+/// into place once on appear, and holds still under Reduce Motion.
+private struct LoginCompassDial: View {
+    var size: CGFloat = 176
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var turn: Double = -90
+
+    var body: some View {
+        let s = size / 320
+
+        ZStack {
+            Canvas { context, canvasSize in
+                let center = CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2)
+                let radius = 128 * s
+
+                for i in 0..<180 {
+                    let deg = i * 2
+                    let isMajor = deg % 30 == 0
+                    let isMedium = deg % 10 == 0
+                    let len: CGFloat = (isMajor ? 13 : (isMedium ? 9.5 : 5.5)) * s
+                    let wid: CGFloat = (isMajor ? 1.8 : (isMedium ? 1.2 : 0.8)) * s
+                    let opacity: Double = isMajor ? 1.0 : (isMedium ? 0.8 : 0.45)
+
+                    let radians = Double(deg - 90) * .pi / 180
+                    let dirX = CGFloat(cos(radians))
+                    let dirY = CGFloat(sin(radians))
+
+                    var path = Path()
+                    path.move(to: CGPoint(x: center.x + radius * dirX, y: center.y + radius * dirY))
+                    path.addLine(to: CGPoint(x: center.x + (radius - len) * dirX, y: center.y + (radius - len) * dirY))
+                    context.stroke(path, with: .color(.white.opacity(opacity)), lineWidth: wid)
+                }
+            }
+            .frame(width: 300 * s, height: 300 * s)
+
+            LoginDialNeedle()
+                .fill(Color(red: 0.95, green: 0.25, blue: 0.2))
+                .frame(width: 8 * s, height: 7 * s)
+                .offset(y: -136 * s)
+
+            ForEach(["N": 0, "E": 90, "S": 180, "W": 270].sorted(by: { $0.value < $1.value }), id: \.key) { key, deg in
+                Text(key)
+                    .font(.system(size: 24 * s, weight: .bold))
+                    .foregroundStyle(.white)
+                    .offset(y: -75 * s)
+                    .rotationEffect(.degrees(Double(deg)))
+            }
+
+            ZStack {
+                Circle()
+                    .fill(Color.white.opacity(0.12))
+                    .frame(width: 60 * s, height: 60 * s)
+                Rectangle()
+                    .fill(Color.white.opacity(0.3))
+                    .frame(width: 104 * s, height: 0.8)
+                Rectangle()
+                    .fill(Color.white.opacity(0.3))
+                    .frame(width: 0.8, height: 104 * s)
+            }
+        }
+        .frame(width: size, height: size)
+        .rotationEffect(.degrees(turn))
+        .onAppear {
+            guard !reduceMotion else {
+                turn = 0
+                return
+            }
+            withAnimation(.spring(response: 0.9, dampingFraction: 0.75).delay(0.1)) {
+                turn = 0
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+private struct LoginDialNeedle: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.midX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        p.closeSubpath()
+        return p
     }
 }
