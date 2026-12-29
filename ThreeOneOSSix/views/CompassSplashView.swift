@@ -61,13 +61,13 @@ struct CompassSplashView: View {
 
                     Text("Compass")
                         .font(.title2.weight(.bold))
-                        .foregroundStyle(.white)
+                        .foregroundColor(.white)
                         .padding(.top, 20)
                         .opacity(textOpacity)
 
                     Text(AppInfo.displayMachineName)
                         .font(.subheadline)
-                        .foregroundStyle(Color.white.opacity(0.4))
+                        .foregroundColor(Color.white.opacity(0.4))
                         .padding(.top, 4)
                         .opacity(textOpacity)
 
@@ -79,7 +79,7 @@ struct CompassSplashView: View {
                             .scaleEffect(0.8)
                         Text(language.text("splash.loading"))
                             .font(.subheadline)
-                            .foregroundStyle(Color.white.opacity(0.4))
+                            .foregroundColor(Color.white.opacity(0.4))
                     }
                     .opacity(loadingOpacity)
                     .padding(.bottom, 60)

@@ -58,16 +58,16 @@ struct CompassStatusBanner: View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: iconName)
                 .font(.body.weight(.semibold))
-                .foregroundStyle(tint)
+                .foregroundColor(tint)
                 .padding(.top, 1)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(notice.title)
                     .font(.footnote.weight(.bold))
-                    .foregroundStyle(.primary)
+                    .foregroundColor(.primary)
                 Text(notice.message)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
 
                 if let actionTitle = notice.actionTitle, let actionURL = notice.actionURL {
@@ -76,7 +76,7 @@ struct CompassStatusBanner: View {
                     } label: {
                         Text(actionTitle)
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(tint)
+                            .foregroundColor(tint)
                     }
                     .buttonStyle(.plain)
                     .padding(.top, 2)
@@ -89,7 +89,7 @@ struct CompassStatusBanner: View {
                 Button(action: onDismiss) {
                     Image(systemName: "xmark")
                         .font(.caption2.weight(.bold))
-                        .foregroundStyle(.secondary)
+                        .foregroundColor(.secondary)
                         .padding(6)
                 }
                 .buttonStyle(.plain)
@@ -121,15 +121,15 @@ struct CompassMaintenanceBanner: View {
         HStack(spacing: 10) {
             Image(systemName: "wrench.and.screwdriver.fill")
                 .font(.title3)
-                .foregroundStyle(.white)
+                .foregroundColor(.white)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(language.text("compass.maintenance_title"))
                     .font(.footnote.weight(.bold))
-                    .foregroundStyle(.white)
+                    .foregroundColor(.white)
                 Text(message)
                     .font(.caption2)
-                    .foregroundStyle(.white.opacity(0.8))
+                    .foregroundColor(.white.opacity(0.8))
                     .lineLimit(3)
             }
 
@@ -167,15 +167,15 @@ struct CompassUpdateBanner: View {
             HStack(spacing: 10) {
                 Image(systemName: "arrow.down.app.fill")
                     .font(.title3)
-                    .foregroundStyle(.white)
+                    .foregroundColor(.white)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(language.text("compass.update_detected", version))
                         .font(.footnote.weight(.bold))
-                        .foregroundStyle(.white)
+                        .foregroundColor(.white)
                     Text(language.text("compass.update_tap_hint"))
                         .font(.caption2)
-                        .foregroundStyle(.white.opacity(0.75))
+                        .foregroundColor(.white.opacity(0.75))
                 }
 
                 Spacer()
@@ -183,7 +183,7 @@ struct CompassUpdateBanner: View {
                 if downloadURL != nil {
                     Image(systemName: "chevron.right")
                         .font(.caption.weight(.bold))
-                        .foregroundStyle(.white.opacity(0.7))
+                        .foregroundColor(.white.opacity(0.7))
                 }
             }
             .padding(14)

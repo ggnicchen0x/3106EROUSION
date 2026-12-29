@@ -47,7 +47,7 @@ struct CompassContactView: View {
                     .frame(width: 56, height: 56)
                 Image(systemName: "headphones.circle.fill")
                     .font(.system(size: 32))
-                    .foregroundStyle(AppTheme.accent)
+                    .foregroundColor(AppTheme.accent)
                     .accessibilityHidden(true)
             }
 
@@ -56,7 +56,7 @@ struct CompassContactView: View {
 
             Text(language.text("contact.subtitle"))
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
@@ -96,16 +96,16 @@ struct CompassContactView: View {
                         .frame(width: 44, height: 44)
                     Image(systemName: icon)
                         .font(.body.weight(.semibold))
-                        .foregroundStyle(AppTheme.accent)
+                        .foregroundColor(AppTheme.accent)
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(.body.weight(.semibold))
-                        .foregroundStyle(.primary)
+                        .foregroundColor(.primary)
                     Text(handle)
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundColor(.secondary)
                 }
 
                 Spacer()
@@ -129,12 +129,12 @@ struct CompassContactView: View {
                         .frame(width: 24, height: 24)
                     Image(systemName: "questionmark")
                         .font(.caption.weight(.bold))
-                        .foregroundStyle(AppTheme.accent)
+                        .foregroundColor(AppTheme.accent)
                 }
                 Text(language.text("support.faq"))
                     .font(.subheadline.weight(.bold))
                     .textCase(.uppercase)
-                    .foregroundStyle(.secondary)
+                    .foregroundColor(.secondary)
             }
             .padding(.bottom, 2)
 
@@ -154,7 +154,7 @@ struct CompassContactView: View {
                 .font(.subheadline.weight(.medium))
             Text(a)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundColor(.secondary)
         }
     }
 }

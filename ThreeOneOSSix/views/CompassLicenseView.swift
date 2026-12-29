@@ -109,7 +109,7 @@ struct CompassLicenseView: View {
                         .frame(width: 44, height: 44)
                     Image(systemName: statusIcon)
                         .font(.title3.weight(.semibold))
-                        .foregroundStyle(statusColor)
+                        .foregroundColor(statusColor)
                 }
 
                 VStack(alignment: .leading, spacing: 3) {
@@ -117,7 +117,7 @@ struct CompassLicenseView: View {
                         .font(.headline)
                     Text(statusSubtitle)
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundColor(.secondary)
                 }
 
                 Spacer()
@@ -159,7 +159,7 @@ struct CompassLicenseView: View {
             if let validationMessage {
                 Text(validationMessage)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundColor(.secondary)
             }
         }
     }
@@ -169,12 +169,12 @@ struct CompassLicenseView: View {
             VStack(spacing: 10) {
                 Image(systemName: "key.horizontal")
                     .font(.system(size: AppTheme.emptyIconSize, weight: .light))
-                    .foregroundStyle(AppTheme.accent)
+                    .foregroundColor(AppTheme.accent)
                 Text(language.text("compass.no_session_title"))
                     .font(.subheadline.weight(.semibold))
                 Text(language.text("compass.no_session_message"))
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
                 Button {
                     showLoginSheet = true
@@ -350,7 +350,7 @@ private struct CompassServerConfigSheet: View {
                     Section {
                         Text(errorMessage)
                             .font(.footnote)
-                            .foregroundStyle(.red)
+                            .foregroundColor(.red)
                     }
                 }
             }

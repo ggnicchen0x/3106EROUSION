@@ -117,11 +117,11 @@ struct CompassLoginView: View {
             VStack(spacing: 6) {
                 Text("Compass")
                     .font(.system(size: 28, weight: .bold, design: .rounded))
-                    .foregroundStyle(.white)
+                    .foregroundColor(.white)
 
                 Text(language.text("login.subtitle"))
                     .font(.subheadline)
-                    .foregroundStyle(.white.opacity(0.5))
+                    .foregroundColor(.white.opacity(0.5))
             }
             .opacity(logoOpacity)
         }
@@ -132,23 +132,23 @@ struct CompassLoginView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(language.text("login.key_label"))
                     .font(.caption.weight(.bold))
-                    .foregroundStyle(.white.opacity(0.4))
+                    .foregroundColor(.white.opacity(0.4))
                     .tracking(1.5)
 
                 HStack(spacing: 12) {
                     Image(systemName: "key.fill")
                         .font(.body)
-                        .foregroundStyle(AppTheme.accent.opacity(0.7))
+                        .foregroundColor(AppTheme.accent.opacity(0.7))
                         .accessibilityHidden(true)
 
                     TextField(
                         "",
                         text: $licenseKey,
                         prompt: Text("XXXX-XXXX-XXXX-XXXX")
-                            .foregroundStyle(Color.white.opacity(0.2))
+                            .foregroundColor(Color.white.opacity(0.2))
                     )
                     .font(.body.monospaced())
-                    .foregroundStyle(.white)
+                    .foregroundColor(.white)
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
                     .submitLabel(.go)
@@ -186,7 +186,7 @@ struct CompassLoginView: View {
                          : language.text("login.button"))
                         .font(.body.weight(.bold))
                 }
-                .foregroundStyle(.white)
+                .foregroundColor(.white)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 16)
                 .background(
@@ -208,10 +208,10 @@ struct CompassLoginView: View {
         VStack(spacing: 6) {
             Text("v\(AppInfo.appVersion)")
                 .font(.caption2.weight(.medium))
-                .foregroundStyle(.white.opacity(0.25))
+                .foregroundColor(.white.opacity(0.25))
             Text(language.text("login.footer"))
                 .font(.caption2)
-                .foregroundStyle(.white.opacity(0.15))
+                .foregroundColor(.white.opacity(0.15))
         }
         .opacity(formOpacity)
     }

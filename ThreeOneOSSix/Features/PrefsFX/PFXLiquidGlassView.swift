@@ -77,7 +77,11 @@ struct PFXLiquidGlassPreviewCard: View {
             }
 
             if #available(iOS 26.0, *) {
+#if compiler(>=6.2)
                 glassPreviewModern
+#else
+                glassPreviewLegacy
+#endif
             } else {
                 glassPreviewLegacy
                 FXNoticeCard(
@@ -100,6 +104,7 @@ struct PFXLiquidGlassPreviewCard: View {
         .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
     }
 
+#if compiler(>=6.2)
     @available(iOS 26.0, *)
     private var glassPreviewModern: some View {
         let glassStyle: Glass = forceFallback ? Glass.identity : Glass.regular
@@ -149,6 +154,7 @@ struct PFXLiquidGlassPreviewCard: View {
             .shadow(color: Color.white.opacity(hdrGlowOpacity), radius: 14, x: 0, y: 4)
         }
     }
+#endif
 
     private var glassPreviewLegacy: some View {
         VStack(spacing: 14) {
