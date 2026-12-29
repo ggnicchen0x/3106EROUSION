@@ -1,8 +1,16 @@
 {
-  "version": "3.2.14",
+  "version": "1.1.2",
   "build": 43,
-  "page": "https://gitee.com/tangzhanyuan/3106/releases/tag/v3.2.14",
-  "ipa": "https://gitee.com/tangzhanyuan/3106/releases/download/v3.2.14/3106-3.2.14-unsigned.ipa",
-  "notes": "3.2.14：修复 iOS 27.3 hotd0g 授权失败（可见载体文件、Library fid 授权、路由与 4097 重连），支持 27.3.1 / 27.3.x 24C build；27.0–27.2.1 保留 worse_query 优先并自动回退 hotd0g；修复缓存清理无数据与 4097 签名提示。",
-  "published": "2026-12-28"
+  "page": "https://gitee.com/tangzhanyuan/3106/releases/tag/v1.1.2",
+  "ipa": "https://gitee.com/tangzhanyuan/3106/releases/download/v1.1.2/3106-1.1.2-unsigned.ipa",
+  "notes": "Compass 1.1.2 (build 43).",
+  "published": "2026-12-29",
+  "previous": {
+    "version": "3.2.14",
+    "build": 43,
+    "page": "https://gitee.com/tangzhanyuan/3106/releases/tag/v3.2.14",
+    "ipa": "https://gitee.com/tangzhanyuan/3106/releases/download/v3.2.14/3106-3.2.14-unsigned.ipa",
+    "notes": "3.2.14：修复 iOS 27.3 hotd0g 授权失败（可见载体文件、Library fid 授权、路由与 4097 重连），支持 27.3.1 / 27.3.x 24C build；27.0–27.2.1 保留 worse_query 优先并自动回退 hotd0g；修复缓存清理无数据与 4097 签名提示。",
+    "published": "2026-12-28"
+  }
 }
