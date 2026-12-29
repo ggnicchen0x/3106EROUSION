@@ -25,6 +25,23 @@ struct ThreeOneOSSixApp: App {
         // the first render. A stored value always wins — see seedIfNeeded.
         LanguageResolver.seedIfNeeded()
         setupLogCapture()
+        // Original Compass bottom bar: opaque pure-black background, red for the
+        // selected destination, grey for the rest. Replaces the translucent
+        // system material of the default TabView appearance.
+        let tabBar = UITabBarAppearance()
+        tabBar.configureWithOpaqueBackground()
+        tabBar.backgroundColor = .black
+        tabBar.shadowColor = .clear
+        let selectedTint = UIColor(AppTheme.accent)
+        let idleTint = UIColor(white: 0.55, alpha: 1)
+        for layout in [tabBar.stackedLayoutAppearance, tabBar.inlineLayoutAppearance, tabBar.compactInlineLayoutAppearance] {
+            layout.selected.iconColor = selectedTint
+            layout.selected.titleTextAttributes = [.foregroundColor: selectedTint]
+            layout.normal.iconColor = idleTint
+            layout.normal.titleTextAttributes = [.foregroundColor: idleTint]
+        }
+        UITabBar.appearance().standardAppearance = tabBar
+        UITabBar.appearance().scrollEdgeAppearance = tabBar
         let appVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
         let appBuild = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
         let cpu = DeviceCPU.cpuFamily.map { String(format: "0x%X", $0) } ?? "unknown"

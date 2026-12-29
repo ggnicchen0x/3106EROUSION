@@ -14,86 +14,22 @@ struct FeatureHubView: View {
     // Per-row @State animations would replay when List recycles rows.
     @State private var entranceShown = false
     @State private var searchText = ""
-    /// `.home` is the branded landing page (banners, header, device status).
-    /// `.tools` is the utility catalogue behind the Tools tab, with search.
-    enum Mode {
-        case home
-        case tools
-    }
-    var mode: Mode = .home
     let onSelectTab: (AppSection) -> Void
     let onOpenSettings: () -> Void
     let onOpenLogs: () -> Void
 
     var body: some View {
         NavigationStack {
+            VStack(spacing: 0) {
+                AppSearchField(
+                    text: $searchText,
+                    prompt: language.text("hub.search_prompt"),
+                    clearLabel: language.text("common.clear")
+                )
             List {
-                if mode == .tools && isSearching {
+                if isSearching {
                     searchResultsSection
                 } else {
-                if mode == .home {
-                if let maintenance = authService.maintenanceNotice {
-                    Section {
-                        CompassMaintenanceBanner(message: maintenance.message)
-                            .listRowBackground(Color.clear)
-                            .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
-                    }
-                } else if let update = authService.updateNotice {
-                    Section {
-                        CompassUpdateBanner(
-                            version: update.latestVersion,
-                            downloadURL: update.downloadURL
-                        )
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
-                    }
-                }
-
-                Section {
-                    headerCard
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
-                }
-
-                Section {
-                    NavigationLink {
-                        CompassLicenseView()
-                    } label: {
-                        card(
-                            "compass.license_title",
-                            detail: authService.isAuthenticated
-                                ? "compass.license_active_detail"
-                                : "compass.license_manage_detail",
-                            icon: "key.fill"
-                        )
-                    }
-
-                    LabeledContent(language.text("home.version"), value: appVersion)
-                    LabeledContent(language.text("dashboard.hardware_model"), value: AppInfo.displayMachineName)
-                    LabeledContent(
-                        language.text("settings.ios_version"),
-                        value: "\(AppInfo.osVersion) (\(AppInfo.osBuild))"
-                    )
-                    LabeledContent(
-                        language.text("home.backend"),
-                        value: SandboxAccess.backend.displayName
-                    )
-                    if SandboxAccess.needsWorseQuery {
-                        LabeledContent(
-                            language.text("home.app_group"),
-                            value: appGroupText
-                        )
-                        if SandboxAccess.appGroup == nil {
-                            Text(language.text("home.app_group_warning"))
-                                .font(.caption)
-                                .foregroundStyle(.orange)
-                        }
-                    }
-                } header: {
-                    Text(language.text("home.status"))
-                }
-                }
-                if mode == .tools {
 
                 Section {
                     NavigationLink {
@@ -169,7 +105,7 @@ struct FeatureHubView: View {
                         )
                     }
                 } header: {
-                    Text(language.text("home.section.device"))
+                    sectionTitle(language.text("home.section.device"))
                 }
 
                 Section {
@@ -212,7 +148,7 @@ struct FeatureHubView: View {
                         )
                     }
                 } header: {
-                    Text(language.text("home.section.apps"))
+                    sectionTitle(language.text("home.section.apps"))
                 }
 
                 Section {
@@ -329,7 +265,7 @@ struct FeatureHubView: View {
                     }
                     .badge(taskCenter.pendingResumes.count)
                 } header: {
-                    Text(language.text("home.section.data"))
+                    sectionTitle(language.text("home.section.data"))
                 }
 
                 Section {
@@ -350,7 +286,7 @@ struct FeatureHubView: View {
                         }
                     }
                 } header: {
-                    Text(language.text("home.section.toolbox"))
+                    sectionTitle(language.text("home.section.toolbox"))
                 }
 
                 Section {
@@ -385,22 +321,20 @@ struct FeatureHubView: View {
                     }
                     .buttonStyle(.plain)
                 } header: {
-                    Text(language.text("home.section.about"))
-                }
+                    sectionTitle(language.text("home.section.about"))
                 }
                 }
             }
-            .listStyle(.insetGrouped)
+            .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .background(AppTheme.pageBackground.ignoresSafeArea())
-            .listRowBackground(AppTheme.cardFill)
-            .navigationTitle(language.text(mode == .tools ? "tab.tools" : "tab.home"))
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+            .listSectionSeparator(.hidden)
+            .listRowInsets(EdgeInsets(top: 5, leading: 16, bottom: 5, trailing: 16))
+            }
+            .navigationTitle(language.text("tab.tools"))
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(
-                if: mode == .tools,
-                text: $searchText,
-                prompt: Text(language.text("hub.search_prompt"))
-            )
             .opacity(entranceShown ? 1 : 0)
             .offset(y: entranceShown ? 0 : 10)
             .onAppear {
@@ -422,6 +356,14 @@ struct FeatureHubView: View {
                 )
             }
         }
+    }
+
+    private func sectionTitle(_ text: String) -> some View {
+        Text(text)
+            .font(.subheadline.weight(.semibold))
+            .textCase(.uppercase)
+            .tracking(0.5)
+            .foregroundStyle(.secondary)
     }
 
     private var isSearching: Bool {
@@ -484,54 +426,10 @@ struct FeatureHubView: View {
                 }
             }
         } header: {
-            Text(language.text("hub.search_results"))
+            sectionTitle(language.text("hub.search_results"))
         }
     }
 
-    private var headerCard: some View {
-        HStack(spacing: 12) {
-            AppLogo(size: 46)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Compass")
-                    .font(.callout.weight(.semibold))
-                Text(language.text("home.header_subtitle"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            Spacer()
-
-            VStack(alignment: .trailing, spacing: 4) {
-                HStack(spacing: 5) {
-                    PulsingDot(
-                        color: appState.isSupported ? AppTheme.statusGreen : .red,
-                        size: 6
-                    )
-                    Text(language.text(appState.isSupported ? "settings.supported" : "settings.unsupported"))
-                        .font(.caption2.weight(.semibold))
-                        .lineLimit(1)
-                        .fixedSize(horizontal: true, vertical: false)
-                        .foregroundStyle(appState.isSupported ? AppTheme.statusGreen : .red)
-                }
-                .fixedSize(horizontal: true, vertical: false)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 3)
-                .background(
-                    (appState.isSupported ? AppTheme.statusGreen : Color.red).opacity(0.12),
-                    in: Capsule()
-                )
-
-                Text("v\(appVersion)")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            }
-            .layoutPriority(1)
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity)
-        .appCardBackground()
-    }
 
     private func card(
         _ titleKey: String,
@@ -548,7 +446,9 @@ struct FeatureHubView: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .padding(.vertical, 2)
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .appCardBackground()
     }
 
     private var appVersion: String {
@@ -557,22 +457,6 @@ struct FeatureHubView: View {
 
     private var appGroupText: String {
         SandboxAccess.appGroup ?? language.text("home.app_group_missing")
-    }
-}
-private extension View {
-    /// Attaches the navigation-drawer search bar only when `condition` holds.
-    /// The Home page has no search; the Tools page does.
-    @ViewBuilder
-    func searchable(if condition: Bool, text: Binding<String>, prompt: Text) -> some View {
-        if condition {
-            self.searchable(
-                text: text,
-                placement: .navigationBarDrawer(displayMode: .always),
-                prompt: prompt
-            )
-        } else {
-            self
-        }
     }
 }
 

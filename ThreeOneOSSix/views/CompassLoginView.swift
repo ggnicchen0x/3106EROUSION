@@ -92,7 +92,7 @@ struct CompassLoginView: View {
 
     private var logoSection: some View {
         VStack(spacing: 16) {
-            LoginCompassDial(size: 176)
+            LoginCompassDial(size: 240)
                 .scaleEffect(logoScale)
                 .opacity(logoOpacity)
 
@@ -233,12 +233,13 @@ struct CompassLoginView: View {
     }
 }
 
-/// Compass dial from the original lock screen, drawn as a visual only: tick
-/// ring, cardinal letters, red north marker and a centre reticle. It holds a
+/// Compass dial from the original lock screen (CompassLockView), drawn with
+/// the same proportions: tick ring, degree labels every 30 degrees, cardinal
+/// letters, red north marker, 12 o'clock index and centre reticle. It shows a
 /// fixed north-up heading, so it reads no sensors and gates nothing. It turns
-/// into place once on appear, and holds still under Reduce Motion.
+/// into place once on appear and holds still under Reduce Motion.
 private struct LoginCompassDial: View {
-    var size: CGFloat = 176
+    var size: CGFloat = 240
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var turn: Double = -90
@@ -271,10 +272,24 @@ private struct LoginCompassDial: View {
             }
             .frame(width: 300 * s, height: 300 * s)
 
+            Rectangle()
+                .fill(Color.white)
+                .frame(width: 2.5 * s, height: 30 * s)
+                .offset(y: -140 * s)
+
             LoginDialNeedle()
                 .fill(Color(red: 0.95, green: 0.25, blue: 0.2))
                 .frame(width: 8 * s, height: 7 * s)
                 .offset(y: -136 * s)
+
+            ForEach(0..<12, id: \.self) { i in
+                let deg = i * 30
+                Text("\(deg)")
+                    .font(.system(size: 14 * s, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .offset(y: (deg == 0 ? -148 : -146) * s)
+                    .rotationEffect(.degrees(Double(deg)))
+            }
 
             ForEach(["N": 0, "E": 90, "S": 180, "W": 270].sorted(by: { $0.value < $1.value }), id: \.key) { key, deg in
                 Text(key)
@@ -294,6 +309,12 @@ private struct LoginCompassDial: View {
                 Rectangle()
                     .fill(Color.white.opacity(0.3))
                     .frame(width: 0.8, height: 104 * s)
+                Rectangle()
+                    .fill(Color.white.opacity(0.6))
+                    .frame(width: 14 * s, height: 0.8)
+                Rectangle()
+                    .fill(Color.white.opacity(0.6))
+                    .frame(width: 0.8, height: 14 * s)
             }
         }
         .frame(width: size, height: size)

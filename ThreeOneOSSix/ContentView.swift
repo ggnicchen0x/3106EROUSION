@@ -216,11 +216,7 @@ struct ContentView: View {
     private func sectionContent(_ section: AppSection) -> some View {
         switch section {
         case .home:
-            FeatureHubView(
-                mode: .home,
-                onSelectTab: { section in
-                    tabNavigation.select(section.rawValue)
-                },
+            CompassHomeView(
                 onOpenSettings: openSettings,
                 onOpenLogs: openLogs
             )
@@ -241,7 +237,6 @@ struct ContentView: View {
             )
         case .tools:
             FeatureHubView(
-                mode: .tools,
                 onSelectTab: { section in
                     tabNavigation.select(section.rawValue)
                 },

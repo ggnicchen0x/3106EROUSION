@@ -316,7 +316,9 @@ struct HubItemRowLabel: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.vertical, 2)
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .appCardBackground()
     }
 }
 
