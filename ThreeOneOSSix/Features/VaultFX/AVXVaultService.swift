@@ -1,14 +1,11 @@
 import Foundation
 import Darwin
 
-@_silgen_name("clonefile")
-private func avxCClonefile(
-    _ src: UnsafePointer<CChar>,
-    _ dst: UnsafePointer<CChar>,
-    _ flags: Int32
-) -> Int32
-
-private let avxCloneNoFollowFlag: Int32 = 0x0001
+// Darwin's clonefile(2) (sys/clonefile.h), imported through Darwin:
+// int clonefile(const char *src, const char *dst, uint32_t flags)
+// CLONE_NOFOLLOW = 0x0001. A hand-written @_silgen_name declaration of the
+// same symbol with a different signature conflicts with the imported one.
+private let avxCloneNoFollowFlag: UInt32 = 0x0001
 
 struct AVXVaultSnapshot: Identifiable, Hashable, Sendable {
     let id: String
@@ -792,7 +789,7 @@ enum AVXVaultService {
     private static func avxClonePath(_ source: String, _ destination: String) -> Int32 {
         source.withCString { src in
             destination.withCString { dst in
-                avxCClonefile(src, dst, avxCloneNoFollowFlag)
+                clonefile(src, dst, avxCloneNoFollowFlag)
             }
         }
     }
