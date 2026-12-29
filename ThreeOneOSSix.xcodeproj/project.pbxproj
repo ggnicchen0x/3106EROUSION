@@ -152,7 +152,7 @@
 		3105D24C /* WiFiShareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105D14C; };
 		3105D24D /* UnlockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105D14D; };
 		3106Z101 /* CompassSplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y101; };
-		3106Z102 /* CompassLoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y102; };
+		3106Z102 /* CompassScreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y102; };
 		3106Z103 /* CompassContactView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y103; };
 		3106Z1A1 /* CompassHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y1A1; };
 		3106Z201 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3106Y201; };
@@ -459,7 +459,7 @@
 		3105D14C /* WiFiShareView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WiFiShareView.swift; sourceTree = "<group>"; };
 		3105D14D /* UnlockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnlockView.swift; sourceTree = "<group>"; };
 		3106Y101 /* CompassSplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassSplashView.swift; sourceTree = "<group>"; };
-		3106Y102 /* CompassLoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassLoginView.swift; sourceTree = "<group>"; };
+		3106Y102 /* CompassScreenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassScreenView.swift; sourceTree = "<group>"; };
 		3106Y103 /* CompassContactView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassContactView.swift; sourceTree = "<group>"; };
 		3106Y1A1 /* CompassHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassHomeView.swift; sourceTree = "<group>"; };
 		3106Y201 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
@@ -970,7 +970,7 @@
 				3105D14D /* UnlockView.swift */,
 				3105D14E /* UnlockBanner.swift */,
 				3106Y101 /* CompassSplashView.swift */,
-				3106Y102 /* CompassLoginView.swift */,
+				3106Y102 /* CompassScreenView.swift */,
 				3106Y103 /* CompassContactView.swift */,
 				3106Y1A1 /* CompassHomeView.swift */,
 				3106Y207 /* CompassStatusBanner.swift */,

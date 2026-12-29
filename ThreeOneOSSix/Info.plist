@@ -74,6 +74,8 @@
 	<string>3106 uses the local network to transfer files to and from this device over Wi-Fi.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>3106 needs access to photos for wallpaper customization.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Compass uses your location to show the live compass heading, coordinates and elevation while the compass screen is open.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

@@ -22,7 +22,12 @@ struct CompassHomeView: View {
                             downloadURL: update.downloadURL
                         )
                     }
-                    appCard
+                    NavigationLink {
+                        CompassScreenView()
+                    } label: {
+                        appCard
+                    }
+                    .buttonStyle(.plain)
                     deviceStatusSection
                 }
                 .padding(.horizontal, 16)

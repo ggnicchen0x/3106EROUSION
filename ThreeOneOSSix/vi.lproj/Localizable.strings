@@ -2978,3 +2978,11 @@
 "tools.cat.data" = "Dữ liệu";
 "tools.cat.toolbox" = "Hộp công cụ";
 "tools.cat.about" = "Giới thiệu";
+
+/* Compass screen (live heading) strings */
+"compass.heading_unavailable" = "Thiết bị này không có cảm biến hướng.";
+"compass.location_denied_title" = "Quyền vị trí đang tắt";
+"compass.location_denied_message" = "Hãy cho phép Compass dùng vị trí trong Cài đặt để hiển thị hướng, tọa độ và độ cao trực tiếp.";
+"compass.location_services_off" = "Dịch vụ vị trí đang tắt trên thiết bị này.";
+"compass.open_settings" = "Mở Cài đặt";
+"compass.elevation" = "Độ cao %@ m";

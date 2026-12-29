@@ -2978,3 +2978,11 @@
 "tools.cat.data" = "Data";
 "tools.cat.toolbox" = "Toolbox";
 "tools.cat.about" = "About";
+
+/* Compass screen (live heading) strings */
+"compass.heading_unavailable" = "Heading sensor unavailable on this device.";
+"compass.location_denied_title" = "Location access is off";
+"compass.location_denied_message" = "Allow location for Compass in Settings to show the live heading, coordinates and elevation.";
+"compass.location_services_off" = "Location Services are turned off on this device.";
+"compass.open_settings" = "Open Settings";
+"compass.elevation" = "%@ m elevation";

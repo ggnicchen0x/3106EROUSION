@@ -2978,3 +2978,11 @@
 "tools.cat.data" = "数据";
 "tools.cat.toolbox" = "工具箱";
 "tools.cat.about" = "关于";
+
+/* Compass screen (live heading) strings */
+"compass.heading_unavailable" = "此设备不支持方向传感器。";
+"compass.location_denied_title" = "定位权限已关闭";
+"compass.location_denied_message" = "请在设置中允许 Compass 使用定位，以显示实时方向、坐标和海拔。";
+"compass.location_services_off" = "此设备已关闭定位服务。";
+"compass.open_settings" = "打开设置";
+"compass.elevation" = "海拔 %@ 米";
