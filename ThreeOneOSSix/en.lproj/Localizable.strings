@@ -2986,3 +2986,11 @@
 "compass.location_services_off" = "Location Services are turned off on this device.";
 "compass.open_settings" = "Open Settings";
 "compass.elevation" = "%@ m elevation";
+"repository.load" = "Load";
+"repository.state_not_loaded" = "Not loaded";
+"repository.state_connecting" = "Connecting…";
+"repository.state_loaded" = "Loaded";
+"repository.state_incompatible" = "Not compatible with this iOS version";
+"repository.state_unsupported" = "Not available in Compass";
+"repository.category_all" = "All";
+"repository.error.insufficient_storage" = "Not enough free storage for this download.";

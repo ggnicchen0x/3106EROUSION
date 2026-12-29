@@ -71,6 +71,8 @@ swiftc -O \
   "$ROOT/ThreeOneOSSix/helpers/AltStoreSourceAdapter.swift" \
   "$ROOT/ThreeOneOSSix/helpers/AppVersionComparison.swift" \
   "$ROOT/ThreeOneOSSix/helpers/PackageRepositoryModels.swift" \
+  "$ROOT/ThreeOneOSSix/helpers/PackageInstallState.swift" \
+  "$ROOT/ThreeOneOSSix/helpers/PackageDownloadPolicy.swift" \
   "$ROOT/ThreeOneOSSix/helpers/PatchProjectModels.swift" \
   "$ROOT/ThreeOneOSSix/helpers/BackupCenter.swift" \
   "$ROOT/ThreeOneOSSix/helpers/Pathleak.swift" \
@@ -131,6 +133,7 @@ swiftc -O \
   "$ROOT/ThreeOneOSSix/Features/DiagFX/DGZCrashCore.swift" \
   "$ROOT/ThreeOneOSSix/Features/VaultFX/AVXVaultCore.swift" \
   "$ROOT/ThreeOneOSSix/Features/Shared/HubSearchCore.swift" \
+  "$ROOT/Tests/PackageLifecycleTests.swift" \
   "$ROOT/Tests/FeatureSyncExtraTests.swift" \
   "$ROOT/Tests/PolicyExtraTests.swift" \
   "$ROOT/Tests/main.swift" \

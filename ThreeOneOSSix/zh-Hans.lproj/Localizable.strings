@@ -2986,3 +2986,11 @@
 "compass.location_services_off" = "此设备已关闭定位服务。";
 "compass.open_settings" = "打开设置";
 "compass.elevation" = "海拔 %@ 米";
+"repository.load" = "加载";
+"repository.state_not_loaded" = "未加载";
+"repository.state_connecting" = "连接中…";
+"repository.state_loaded" = "已加载";
+"repository.state_incompatible" = "与此 iOS 版本不兼容";
+"repository.state_unsupported" = "Compass 中不可用";
+"repository.category_all" = "全部";
+"repository.error.insufficient_storage" = "可用存储空间不足，无法完成此下载。";

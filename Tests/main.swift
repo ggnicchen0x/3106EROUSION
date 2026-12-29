@@ -2690,6 +2690,7 @@ runExtraRMX()
 runExtraDGZ()
 runExtraAVX()
 runExtraHubSearchTests()
+runPackageLifecycleTests()
 
 if failures == 0 {
     print("PASS: \(checks) policy checks")

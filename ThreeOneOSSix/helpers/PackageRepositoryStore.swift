@@ -1,27 +1,6 @@
 import Combine
 import Foundation
 
-enum PackageDownloadPhase: Equatable {
-    case queued
-    case downloading
-    case verifying
-    case importing
-    case completed
-    case cancelled
-    case failed(PackageRepositoryError)
-}
-
-struct PackageDownloadProgress: Equatable {
-    let phase: PackageDownloadPhase
-    let bytesReceived: Int64
-    let totalBytesExpected: Int64
-
-    var fractionCompleted: Double? {
-        guard totalBytesExpected > 0 else { return nil }
-        return min(1.0, max(0.0, Double(bytesReceived) / Double(totalBytesExpected)))
-    }
-}
-
 struct RepositoryStoreAlert: Identifiable {
     let id = UUID()
     let titleKey: String
@@ -47,9 +26,17 @@ final class PackageRepositoryStore: ObservableObject {
     private var resolutionIndex: RepositoryPackageResolutionIndex
     private var refreshedThisLaunch = false
     private var activeDownloadTasks: [String: Task<Void, Never>] = [:]
+    /// Identifies the task that owns each package key, so a finishing task
+    /// cannot clear state belonging to a newer download of the same package.
+    private var activeDownloadTokens: [String: UUID] = [:]
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        // Nothing is downloading during init, so every staged file is leftover
+        // from an earlier run that was killed or crashed.
+        PackageDownloadPolicy.sweepStaging(
+            in: PackageDownloadPolicy.stagingDirectory(in: FileManager.default.temporaryDirectory)
+        )
         if let data = defaults.data(forKey: Self.resolutionStorageKey),
            let decoded = try? JSONDecoder().decode(
                RepositoryPackageResolutionIndex.self,
@@ -236,24 +223,71 @@ final class PackageRepositoryStore: ObservableObject {
         }
     }
 
-    func install(
-        _ record: RepositoryPackageRecord,
-        using patchStore: PatchProjectStore
-    ) {
-        let compatibility = PackageCompatibilityEvaluator.evaluate(
+    func compatibility(for record: RepositoryPackageRecord) -> PackageCompatibility {
+        PackageCompatibilityEvaluator.evaluate(
             record.package.supportedOS,
             major: AppInfo.versionTuple.major,
             minor: AppInfo.versionTuple.minor,
             patch: AppInfo.versionTuple.patch,
             build: AppInfo.osBuild
         )
-        guard compatibility == .compatible else {
+    }
+
+    func loadState(for record: RepositoryPackageRecord) -> PackageLoadState {
+        PackageInstallStateMapper.state(for: PackageLoadInput(
+            kind: record.package.kind,
+            compatibility: compatibility(for: record),
+            isActive: downloadingPackageKeys.contains(record.id),
+            progress: downloadProgressByPackageKey[record.id],
+            failure: failedDownloadErrors[record.id],
+            isLoaded: isLoaded(record)
+        ))
+    }
+
+    /// Loaded means verified and stored. IPAs are checked on disk so the state
+    /// survives a relaunch; wallpapers answer from their own store.
+    func isLoaded(_ record: RepositoryPackageRecord) -> Bool {
+        if completedPackageKeys.contains(record.id) {
+            return true
+        }
+        switch record.package.kind {
+        case .ipa:
+            return FileManager.default.fileExists(
+                atPath: PackageRepositoryNetworkClient.ipaDestination(for: record.package).path
+            )
+        case .wallpaper:
+            return WallpaperPackageStore.contains(repositoryIdentity: record.repositoryIdentity)
+        case .patch:
+            return false
+        }
+    }
+
+    func install(_ record: RepositoryPackageRecord) {
+        guard PackageInstallStateMapper.isLoadable(record.package.kind) else {
+            return
+        }
+        guard compatibility(for: record) == .compatible else {
             present(.incompatiblePackage)
             return
         }
         guard !downloadingPackageKeys.contains(record.id) else {
             return
         }
+        let expectedBytes = record.package.expectedSize.flatMap { Int64(exactly: $0) } ?? 0
+        guard PackageDownloadPolicy.hasRoomFor(
+            expectedBytes: expectedBytes,
+            availableBytes: Self.availableCapacity()
+        ) else {
+            failedDownloadErrors[record.id] = .insufficientStorage
+            downloadProgressByPackageKey[record.id] = PackageDownloadProgress(
+                phase: .failed(.insufficientStorage),
+                bytesReceived: 0,
+                totalBytesExpected: 0
+            )
+            present(.insufficientStorage)
+            return
+        }
+
         failedDownloadErrors[record.id] = nil
         completedPackageKeys.remove(record.id)
         downloadStartedAtByPackageKey[record.id] = Date()
@@ -261,17 +295,29 @@ final class PackageRepositoryStore: ObservableObject {
         downloadProgressByPackageKey[record.id] = PackageDownloadProgress(
             phase: .queued,
             bytesReceived: 0,
-            totalBytesExpected: record.package.expectedSize.flatMap { Int64(exactly: $0) } ?? -1
+            totalBytesExpected: expectedBytes
         )
 
+        let token = UUID()
+        activeDownloadTokens[record.id] = token
+        let throttle = PackageProgressThrottle()
         let task = Task { [weak self] in
             guard let self else { return }
             defer {
-                self.activeDownloadTasks[record.id] = nil
-                self.downloadingPackageKeys.remove(record.id)
-                self.downloadStartedAtByPackageKey[record.id] = nil
+                if self.activeDownloadTokens[record.id] == token {
+                    self.activeDownloadTokens[record.id] = nil
+                    self.activeDownloadTasks[record.id] = nil
+                    self.downloadingPackageKeys.remove(record.id)
+                    self.downloadStartedAtByPackageKey[record.id] = nil
+                }
+            }
+            // A cancelled task must not write state that now belongs to a newer
+            // download of the same package.
+            let isCurrent: () -> Bool = { [weak self] in
+                self?.activeDownloadTokens[record.id] == token
             }
             let reportProgress: @Sendable (PackageDownloadProgress) -> Void = { [weak self] progress in
+                guard throttle.shouldEmit(progress) else { return }
                 Task { @MainActor [weak self] in
                     guard let self, self.downloadingPackageKeys.contains(record.id) else { return }
                     self.downloadProgressByPackageKey[record.id] = progress
@@ -280,19 +326,20 @@ final class PackageRepositoryStore: ObservableObject {
             do {
                 switch record.package.kind {
                 case .ipa:
-                    // AltStore-format sources ship upstream release IPAs.
-                    // There is no in-app sideload: download into the IPAs
-                    // folder and present the share sheet so the user's own
-                    // signing tool (AirDrop/Configurator/Sideloadly) takes it.
-                    let url = try await PackageRepositoryNetworkClient.downloadIPA(
-                        record.package,
-                        onProgress: reportProgress
-                    )
+                    // Upstream IPAs are stored in Documents/3106/IPAs and handed to
+                    // the user's own signing tool; the app never installs them.
+                    let url = try await Self.withRetry {
+                        try await PackageRepositoryNetworkClient.downloadIPA(
+                            record.package,
+                            onProgress: reportProgress
+                        )
+                    }
                     try Task.checkCancellation()
+                    guard isCurrent() else { return }
                     self.downloadProgressByPackageKey[record.id] = PackageDownloadProgress(
                         phase: .completed,
-                        bytesReceived: record.package.expectedSize.flatMap { Int64(exactly: $0) } ?? 0,
-                        totalBytesExpected: record.package.expectedSize.flatMap { Int64(exactly: $0) } ?? 0
+                        bytesReceived: expectedBytes,
+                        totalBytesExpected: expectedBytes
                     )
                     self.completedPackageKeys.insert(record.id)
                     await MainActor.run {
@@ -302,54 +349,22 @@ final class PackageRepositoryStore: ObservableObject {
                         )
                     }
                 case .patch:
-                    let data = try await PackageRepositoryNetworkClient.download(
-                        record.package,
-                        onProgress: reportProgress
-                    )
-                    try Task.checkCancellation()
-                    self.downloadProgressByPackageKey[record.id] = PackageDownloadProgress(
-                        phase: .importing,
-                        bytesReceived: Int64(data.count),
-                        totalBytesExpected: Int64(data.count)
-                    )
-                    let summary = try PatchPackageCodec.inspect(data)
-                    resolutionIndex.record(
-                        summary.packageID,
-                        sourceURL: record.sourceURL,
-                        packageIdentifier: record.package.identifier
-                    )
-                    persistResolutionIndex()
-                    let origin = PatchPackageOrigin(
-                        repositoryName: record.sourceName,
-                        repositoryURL: record.sourceURL,
-                        packageIdentifier: record.package.identifier
-                    )
-                    guard patchStore.importPackage(
-                        data: data,
-                        password: record.package.sharedPassword,
-                        origin: origin
-                    ) else {
-                        throw PackageRepositoryError.importUnavailable
-                    }
-                    self.downloadProgressByPackageKey[record.id] = PackageDownloadProgress(
-                        phase: .completed,
-                        bytesReceived: Int64(data.count),
-                        totalBytesExpected: Int64(data.count)
-                    )
-                    self.completedPackageKeys.insert(record.id)
-                    log(
-                        "repository: handed off \(record.package.identifier) " +
-                            "to patch import"
-                    )
+                    // Patch packages are not loadable from this surface.
+                    throw PackageRepositoryError.invalidPackage
                 case .wallpaper:
-                    let packageURL = try await PackageRepositoryNetworkClient
-                        .downloadWallpaper(record.package, onProgress: reportProgress)
+                    let packageURL = try await Self.withRetry {
+                        try await PackageRepositoryNetworkClient.downloadWallpaper(
+                            record.package,
+                            onProgress: reportProgress
+                        )
+                    }
                     defer { try? FileManager.default.removeItem(at: packageURL) }
                     try Task.checkCancellation()
+                    guard isCurrent() else { return }
                     self.downloadProgressByPackageKey[record.id] = PackageDownloadProgress(
                         phase: .importing,
-                        bytesReceived: record.package.expectedSize.flatMap { Int64(exactly: $0) } ?? 0,
-                        totalBytesExpected: record.package.expectedSize.flatMap { Int64(exactly: $0) } ?? 0
+                        bytesReceived: expectedBytes,
+                        totalBytesExpected: expectedBytes
                     )
                     try await Task.detached(priority: .userInitiated) {
                         _ = try WallpaperPackageStore.importPackage(
@@ -360,11 +375,11 @@ final class PackageRepositoryStore: ObservableObject {
                     }.value
                     self.downloadProgressByPackageKey[record.id] = PackageDownloadProgress(
                         phase: .completed,
-                        bytesReceived: record.package.expectedSize.flatMap { Int64(exactly: $0) } ?? 0,
-                        totalBytesExpected: record.package.expectedSize.flatMap { Int64(exactly: $0) } ?? 0
+                        bytesReceived: expectedBytes,
+                        totalBytesExpected: expectedBytes
                     )
                     self.completedPackageKeys.insert(record.id)
-                    alert = RepositoryStoreAlert(
+                    self.alert = RepositoryStoreAlert(
                         titleKey: "wallpaper.import_done_title",
                         messageKey: "repository.wallpaper_imported"
                     )
@@ -374,6 +389,7 @@ final class PackageRepositoryStore: ObservableObject {
                     )
                 }
             } catch is CancellationError {
+                guard isCurrent() else { return }
                 self.downloadProgressByPackageKey[record.id] = PackageDownloadProgress(
                     phase: .cancelled,
                     bytesReceived: 0,
@@ -381,6 +397,7 @@ final class PackageRepositoryStore: ObservableObject {
                 )
                 log("repository: cancelled download for \(record.package.identifier)")
             } catch let urlError as URLError where urlError.code == .cancelled {
+                guard isCurrent() else { return }
                 self.downloadProgressByPackageKey[record.id] = PackageDownloadProgress(
                     phase: .cancelled,
                     bytesReceived: 0,
@@ -388,6 +405,7 @@ final class PackageRepositoryStore: ObservableObject {
                 )
                 log("repository: cancelled download for \(record.package.identifier)")
             } catch let error as PackageRepositoryError {
+                guard isCurrent() else { return }
                 self.failedDownloadErrors[record.id] = error
                 self.downloadProgressByPackageKey[record.id] = PackageDownloadProgress(
                     phase: .failed(error),
@@ -395,15 +413,8 @@ final class PackageRepositoryStore: ObservableObject {
                     totalBytesExpected: 0
                 )
                 present(error)
-            } catch let error as PatchPackageError {
-                self.failedDownloadErrors[record.id] = .invalidPackage
-                self.downloadProgressByPackageKey[record.id] = PackageDownloadProgress(
-                    phase: .failed(.invalidPackage),
-                    bytesReceived: 0,
-                    totalBytesExpected: 0
-                )
-                patchStore.presentImportError(error)
             } catch let error as WallpaperLabError {
+                guard isCurrent() else { return }
                 self.failedDownloadErrors[record.id] = .importUnavailable
                 self.downloadProgressByPackageKey[record.id] = PackageDownloadProgress(
                     phase: .failed(.importUnavailable),
@@ -412,6 +423,7 @@ final class PackageRepositoryStore: ObservableObject {
                 )
                 present(error)
             } catch {
+                guard isCurrent() else { return }
                 self.failedDownloadErrors[record.id] = .sourceUnavailable
                 self.downloadProgressByPackageKey[record.id] = PackageDownloadProgress(
                     phase: .failed(.sourceUnavailable),
@@ -427,6 +439,7 @@ final class PackageRepositoryStore: ObservableObject {
     func cancelDownload(for record: RepositoryPackageRecord) {
         activeDownloadTasks[record.id]?.cancel()
         activeDownloadTasks[record.id] = nil
+        activeDownloadTokens[record.id] = nil
         downloadingPackageKeys.remove(record.id)
         downloadStartedAtByPackageKey[record.id] = nil
         downloadProgressByPackageKey[record.id] = PackageDownloadProgress(
@@ -436,13 +449,37 @@ final class PackageRepositoryStore: ObservableObject {
         )
     }
 
-    func retryDownload(
-        _ record: RepositoryPackageRecord,
-        using patchStore: PatchProjectStore
-    ) {
+    func retryDownload(_ record: RepositoryPackageRecord) {
         failedDownloadErrors[record.id] = nil
         downloadProgressByPackageKey[record.id] = nil
-        install(record, using: patchStore)
+        install(record)
+    }
+
+    /// Free space for the volume holding Documents, or nil when unknown.
+    private static func availableCapacity() -> Int64? {
+        let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let values = try? url.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+        return values?.volumeAvailableCapacityForImportantUsage
+    }
+
+    /// Retries transient source failures with bounded backoff. Cancellation
+    /// during a backoff sleep surfaces as CancellationError.
+    private static func withRetry<T>(_ operation: () async throws -> T) async throws -> T {
+        var attempt = 1
+        while true {
+            do {
+                return try await operation()
+            } catch let error as PackageRepositoryError {
+                guard let delay = PackageDownloadPolicy.nextRetryDelay(
+                    afterAttempt: attempt,
+                    error: error
+                ) else {
+                    throw error
+                }
+                try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+                attempt += 1
+            }
+        }
     }
 
     func downloadProgress(for record: RepositoryPackageRecord) -> PackageDownloadProgress? {
@@ -587,6 +624,7 @@ final class PackageRepositoryStore: ObservableObject {
 
 private final class PackageRepositoryRedirectDelegate: NSObject, URLSessionDownloadDelegate, URLSessionTaskDelegate {
     private let onProgress: (@Sendable (Int64, Int64) -> Void)?
+    private let stagingDirectory: URL
     // URLSession calls these delegate methods on its own queue, while cancellation can
     // arrive on any task. Every field below is read and written only under stateLock.
     private let stateLock = NSLock()
@@ -594,8 +632,12 @@ private final class PackageRepositoryRedirectDelegate: NSObject, URLSessionDownl
     private var completedTempURL: URL?
     private var isFinished = false
 
-    init(onProgress: (@Sendable (Int64, Int64) -> Void)? = nil) {
+    init(
+        onProgress: (@Sendable (Int64, Int64) -> Void)? = nil,
+        stagingDirectory: URL
+    ) {
         self.onProgress = onProgress
+        self.stagingDirectory = stagingDirectory
     }
 
     /// Runs `task` and suspends until it completes, fails, or the calling task is
@@ -669,8 +711,7 @@ private final class PackageRepositoryRedirectDelegate: NSObject, URLSessionDownl
         didFinishDownloadingTo location: URL
     ) {
         // Move out of URLSession's ephemeral location before this delegate returns.
-        let staged = FileManager.default.temporaryDirectory
-            .appendingPathComponent("pkg-stage-\(UUID().uuidString)", isDirectory: false)
+        let staged = PackageDownloadPolicy.stagedFileURL(in: stagingDirectory, pathExtension: "")
         stateLock.lock()
         defer { stateLock.unlock() }
         // A cancelled download must not leave a staged file behind.
@@ -773,17 +814,23 @@ enum PackageRepositoryNetworkClient {
     /// previous release of the same app (bundle identifier is the name key).
     /// 512 MB cap: upstream releases are single-digit MB to a few hundred;
     /// anything larger is almost certainly a wrong link.
+    static func ipaDestination(for package: RepositoryPackage) -> URL {
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let dir = docs.appendingPathComponent("3106/IPAs", isDirectory: true)
+        let safeName = package.identifier
+            .replacingOccurrences(of: "/", with: "_")
+        return dir.appendingPathComponent("\(safeName)-\(package.version).ipa")
+    }
+
     static func downloadIPA(
         _ package: RepositoryPackage,
         onProgress: (@Sendable (PackageDownloadProgress) -> Void)? = nil
     ) async throws -> URL {
-        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        let dir = docs.appendingPathComponent("3106/IPAs", isDirectory: true)
-        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let safeName = package.identifier
-            .replacingOccurrences(of: "/", with: "_")
-        let destination = dir
-            .appendingPathComponent("\(safeName)-\(package.version).ipa")
+        let destination = ipaDestination(for: package)
+        try FileManager.default.createDirectory(
+            at: destination.deletingLastPathComponent(),
+            withIntermediateDirectories: true
+        )
         let (fileURL, _) = try await downloadFile(
             from: package.downloadURL,
             maximumBytes: 512 * 1024 * 1024,
@@ -899,7 +946,17 @@ enum PackageRepositoryNetworkClient {
         configuration.timeoutIntervalForRequest = 30
         configuration.timeoutIntervalForResource = 600
         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
-        let delegate = PackageRepositoryRedirectDelegate(onProgress: onProgress)
+        let stagingDirectory = PackageDownloadPolicy.stagingDirectory(
+            in: FileManager.default.temporaryDirectory
+        )
+        try FileManager.default.createDirectory(
+            at: stagingDirectory,
+            withIntermediateDirectories: true
+        )
+        let delegate = PackageRepositoryRedirectDelegate(
+            onProgress: onProgress,
+            stagingDirectory: stagingDirectory
+        )
         let session = URLSession(
             configuration: configuration,
             delegate: delegate,
@@ -926,9 +983,10 @@ enum PackageRepositoryNetworkClient {
             }
         }
 
-        let destination = FileManager.default.temporaryDirectory
-            .appendingPathComponent(UUID().uuidString, isDirectory: false)
-            .appendingPathExtension(rawURL.pathExtension)
+        let destination = PackageDownloadPolicy.stagedFileURL(
+            in: stagingDirectory,
+            pathExtension: rawURL.pathExtension
+        )
         do {
             try FileManager.default.moveItem(at: temporaryURL, to: destination)
             return (destination, finalURL)

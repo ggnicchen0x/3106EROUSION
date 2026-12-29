@@ -2986,3 +2986,11 @@
 "compass.location_services_off" = "Dịch vụ vị trí đang tắt trên thiết bị này.";
 "compass.open_settings" = "Mở Cài đặt";
 "compass.elevation" = "Độ cao %@ m";
+"repository.load" = "Tải";
+"repository.state_not_loaded" = "Chưa tải";
+"repository.state_connecting" = "Đang kết nối…";
+"repository.state_loaded" = "Đã tải";
+"repository.state_incompatible" = "Không tương thích với phiên bản iOS này";
+"repository.state_unsupported" = "Không khả dụng trong Compass";
+"repository.category_all" = "Tất cả";
+"repository.error.insufficient_storage" = "Không đủ dung lượng trống để tải xuống.";
