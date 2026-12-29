@@ -4,6 +4,7 @@ enum CompassAPIEndpoint: String, CaseIterable {
     case challenge = "/api/v2/auth/challenge"
     case login = "/api/v2/auth/login"
     case validate = "/api/v2/auth/validate"
+    case logout = "/api/v2/auth/logout"
     case versionCheck = "/api/v2/auth/version-check"
     case serverStatus = "/api/v1/status"
     case unseenReleases = "/api/v2/releases/unseen"

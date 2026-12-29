@@ -1,0 +1,57 @@
+--- a/backend/main.py	2026-12-28 19:00:14.920996000 +0545
++++ b/backend/main.py	2026-12-29 09:40:40.289449600 +0545
+@@ -4373,6 +4373,35 @@
+ 
+ @app.get("/api/v1/auth/version-check")
+ @app.post("/api/v1/auth/version-check")
++class LogoutRequest(BaseModel):
++    token: str
++    device_hash: str
++
++@app.post("/api/v2/auth/logout")
++async def logout_session(req: LogoutRequest, request: Request, db: AsyncSession = Depends(get_db)):
++    client_ip = get_real_client_ip(request)
++    device_hash_clean = req.device_hash.strip()
++    payload = decode_access_token(req.token)
++    if not payload:
++        raise HTTPException(status_code=401, detail="Session expired or invalid.")
++    if payload.get("hwid") != device_hash_clean:
++        raise HTTPException(status_code=403, detail="HWID mismatch.")
++    session_id = payload.get("sub")
++    result = await db.execute(select(SessionToken).where(SessionToken.session_id == session_id))
++    session_rec = result.scalars().first()
++    if session_rec is not None and not session_rec.is_revoked:
++        session_rec.is_revoked = True
++        db.add(AuditLog(
++            action="SESSION_LOGOUT",
++            ip_address=client_ip,
++            device_hash=device_hash_clean,
++            license_key=mask_license_key(session_rec.license_key),
++            details="Client logged out; server session revoked."
++        ))
++        await db.commit()
++    logger.info("[LOGOUT] session revoked device=%s ip=%s", device_hash_clean[:12], client_ip)
++    return {"success": True, "revoked": True}
++
+ @app.get("/api/v2/auth/version-check")
+ @app.post("/api/v2/auth/version-check")
+ async def check_app_version(request: Request, db: AsyncSession = Depends(get_db)):
+@@ -4813,6 +4842,18 @@
+         logger.info("[HEARTBEAT] REJECTED session revoked device=%s ip=%s", device_hash_clean, client_ip)
+         raise HTTPException(status_code=401, detail="Session revoked.")
+ 
++    # Device ban is enforced on every heartbeat, not only at login.
++    res_dev_v = await db.execute(select(Device).where(Device.device_hash == hwid))
++    device_v = res_dev_v.scalars().first()
++    if device_v is not None and device_v.is_banned:
++        session_rec.is_revoked = True
++        await db.commit()
++        logger.info("[HEARTBEAT] BLOCKED banned device device=%s ip=%s", device_hash_clean, client_ip)
++        return JSONResponse(
++            status_code=status.HTTP_403_FORBIDDEN,
++            content={"valid": False, "status": "banned", "force_logout": True, "detail": "Device has been suspended or banned."}
++        )
++
+     # Validate underlying license status & expiration during heartbeat
+     res_lic = await db.execute(select(License).where(License.key == session_rec.license_key))
+     lic = res_lic.scalars().first()

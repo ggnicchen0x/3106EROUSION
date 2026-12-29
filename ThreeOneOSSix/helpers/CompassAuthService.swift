@@ -679,8 +679,26 @@ final class CompassAuthService: ObservableObject {
 
     // MARK: - Logout & Deep Link Activation
 
+    /// Asks the server to revoke this session. Best effort: the local sign-out
+    /// always completes, even when the network is unavailable.
+    private func revokeServerSession() {
+        guard configuration.isConfigured,
+              let token = keychain.readString(account: Self.tokenAccount) else { return }
+        let deviceHash = deviceIdentity.deviceIdentifier()
+        let config = configuration
+        let client = networkClient
+        Task {
+            _ = try? await client.postJSON(
+                endpoint: .logout,
+                body: ["token": token, "device_hash": deviceHash],
+                configuration: config
+            )
+        }
+    }
+
     func logout(reason: String? = nil, nextStatus: CompassLicenseStatus = .unauthenticated) {
         stopHeartbeat()
+        revokeServerSession()
         keychain.deleteQuietly(account: Self.tokenAccount)
         keychain.deleteQuietly(account: Self.licenseAccount)
         keychain.deleteQuietly(account: Self.expiresAccount)
