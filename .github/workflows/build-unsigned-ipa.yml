@@ -61,7 +61,9 @@ jobs:
             echo "FAIL: no >=16 byte source sentinel found" >&2
             exit 1
           fi
-          COUNT=$(strings "$APP/3106" | grep -cF "$SENTINEL" || true)
+          # -e: a sentinel may start with "-" (e.g. --reset-onboarding), which grep would
+          # otherwise parse as an option and exit 2 before matching anything.
+          COUNT=$(strings "$APP/3106" | grep -cF -e "$SENTINEL" || true)
           if [[ "$COUNT" -lt 1 ]]; then
             echo "FAIL: release artifact missing source sentinel '$SENTINEL'" >&2
             echo "The packaged binary does not match the current source tree." >&2
