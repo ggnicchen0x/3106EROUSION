@@ -2957,3 +2957,24 @@
 "repository.phase_verifying" = "Verifying…";
 "repository.phase_importing" = "Importing…";
 "repository.phase_cancelled" = "Cancelled";
+
+/* Original Compass profile and tool-category strings */
+"account.default_name" = "Compass User";
+"account.expiry" = "Expiry";
+"account.active" = "Active";
+"account.key" = "Key";
+"account.licensed" = "Licensed";
+"account.lifetime" = "Lifetime";
+"account.welcome" = "Welcome to Compass";
+"account.name_prompt" = "Enter your name to personalize your profile.";
+"account.name_placeholder" = "Your name";
+"account.skip" = "Skip";
+"account.save" = "Save";
+"account.login_failed" = "Login Failed";
+"account.unknown_error" = "An unknown error occurred.";
+"tools.cat.all" = "All";
+"tools.cat.device" = "Device";
+"tools.cat.apps" = "Apps";
+"tools.cat.data" = "Data";
+"tools.cat.toolbox" = "Toolbox";
+"tools.cat.about" = "About";

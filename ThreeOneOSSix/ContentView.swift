@@ -61,6 +61,12 @@ struct ContentView: View {
         }
         .tint(AppTheme.accent)
         .imageScale(.small)
+        .onChange(of: authService.status) { _ in
+            tabNavigation.reconcileSelection(with: featureVisibility)
+        }
+        .onChange(of: authService.session) { _ in
+            tabNavigation.reconcileSelection(with: featureVisibility)
+        }
         .onChange(of: patchDraftCoordinator.request?.id) { requestID in
             if requestID != nil { tabNavigation.select(AppSection.installed.rawValue) }
         }
@@ -245,7 +251,7 @@ struct ContentView: View {
             )
         case .profile:
             NavigationStack {
-                CompassLicenseView()
+                CompassLicenseView(onOpenSettings: openSettings)
             }
         case .support:
             NavigationStack {
@@ -294,7 +300,8 @@ struct ContentView: View {
             wallpapersSupported: WallpaperFeatureSupportPolicy.isSupported(
                 major: AppInfo.versionTuple.major
             ),
-            developerModeEnabled: true
+            developerModeEnabled: true,
+            isSignedIn: authService.isAuthenticated
         )
     }
 

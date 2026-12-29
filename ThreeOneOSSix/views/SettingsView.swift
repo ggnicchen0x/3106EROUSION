@@ -15,6 +15,9 @@ struct SettingsView: View {
     @State private var updateStatus: String?
     @State private var updateURL: URL?
     @State private var isCheckingUpdate = false
+    @State private var showServerConfig = false
+    @State private var showLogoutConfirm = false
+    @State private var validationMessage: String?
 
     private func checkUpdateManually() {
         isCheckingUpdate = true
@@ -68,25 +71,6 @@ struct SettingsView: View {
                         }
                     }
                     .padding(.vertical, 4)
-
-                    NavigationLink {
-                        CompassLicenseView()
-                    } label: {
-                        HStack {
-                            Label(
-                                language.text("compass.license_title"),
-                                systemImage: "key.fill"
-                            )
-                            Spacer()
-                            Text(language.text(
-                                authService.isAuthenticated
-                                    ? "compass.status_active"
-                                    : "compass.status_signed_out"
-                            ))
-                            .font(.caption)
-                            .foregroundStyle(authService.isAuthenticated ? AppTheme.statusGreen : .secondary)
-                        }
-                    }
 
                     NavigationLink {
                         CompassContactView()
@@ -191,6 +175,56 @@ struct SettingsView: View {
                     Text(language.text("settings.update_header"))
                 } footer: {
                     Text(language.text("settings.update_footer"))
+                }
+
+                Section {
+                    LabeledContent(language.text("compass.license_title")) {
+                        Text(language.text(
+                            authService.isAuthenticated
+                                ? "compass.status_active"
+                                : "compass.status_signed_out"
+                        ))
+                        .foregroundStyle(authService.isAuthenticated ? AppTheme.statusGreen : .secondary)
+                    }
+
+                    LabeledContent(language.text("compass.server_status")) {
+                        Text(authService.isConfigured
+                            ? (authService.configuration.baseURL?.host ?? language.text("compass.configured"))
+                            : language.text("compass.not_configured"))
+                        .foregroundStyle(.secondary)
+                    }
+
+                    Button {
+                        showServerConfig = true
+                    } label: {
+                        Label(language.text("compass.configure_server"), systemImage: "server.rack")
+                    }
+
+                    if authService.isAuthenticated {
+                        Button {
+                            Task {
+                                let result = await authService.validateSession()
+                                validationMessage = result.valid
+                                    ? language.text("compass.validation_ok")
+                                    : (result.status ?? language.text("compass.validation_failed"))
+                            }
+                        } label: {
+                            Label(language.text("compass.validate_now"), systemImage: "checkmark.shield")
+                        }
+                        .disabled(authService.isValidating)
+
+                        Button(role: .destructive) {
+                            showLogoutConfirm = true
+                        } label: {
+                            Label(language.text("compass.sign_out"), systemImage: "rectangle.portrait.and.arrow.right")
+                        }
+                    }
+                } header: {
+                    Text(language.text("compass.license_title"))
+                } footer: {
+                    if let validationMessage {
+                        Text(validationMessage)
+                    }
                 }
 
                 Section {
@@ -300,6 +334,23 @@ struct SettingsView: View {
                     Button(language.text("common.done")) { dismiss() }
                         .fontWeight(.semibold)
                 }
+            }
+            .sheet(isPresented: $showServerConfig) {
+                CompassServerConfigSheet()
+                    .environmentObject(authService)
+            }
+            .confirmationDialog(
+                language.text("compass.logout_confirm_title"),
+                isPresented: $showLogoutConfirm,
+                titleVisibility: .visible
+            ) {
+                Button(language.text("compass.sign_out"), role: .destructive) {
+                    validationMessage = nil
+                    authService.logout(reason: language.text("compass.signed_out_message"))
+                }
+                Button(language.text("common.cancel"), role: .cancel) {}
+            } message: {
+                Text(language.text("compass.logout_confirm_message"))
             }
         }
     }

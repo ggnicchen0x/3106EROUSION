@@ -2957,3 +2957,24 @@
 "repository.phase_verifying" = "校验中…";
 "repository.phase_importing" = "导入中…";
 "repository.phase_cancelled" = "已取消";
+
+/* Original Compass profile and tool-category strings */
+"account.default_name" = "Compass 用户";
+"account.expiry" = "到期";
+"account.active" = "活跃";
+"account.key" = "密钥";
+"account.licensed" = "已授权";
+"account.lifetime" = "永久";
+"account.welcome" = "欢迎使用 Compass";
+"account.name_prompt" = "输入名字以个性化你的资料。";
+"account.name_placeholder" = "你的名字";
+"account.skip" = "跳过";
+"account.save" = "保存";
+"account.login_failed" = "登录失败";
+"account.unknown_error" = "发生未知错误。";
+"tools.cat.all" = "全部";
+"tools.cat.device" = "设备";
+"tools.cat.apps" = "应用";
+"tools.cat.data" = "数据";
+"tools.cat.toolbox" = "工具箱";
+"tools.cat.about" = "关于";

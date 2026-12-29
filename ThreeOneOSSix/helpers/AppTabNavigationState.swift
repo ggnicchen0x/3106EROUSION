@@ -106,21 +106,29 @@ struct FeatureVisibility: Equatable {
     let selectedSections: [AppSection]
     let wallpapersSupported: Bool
     let developerModeEnabled: Bool
+    /// Signed-in sessions get the Tools tab; signed-out sessions do not.
+    let isSignedIn: Bool
 
     init(
         selectedSections: [AppSection],
         wallpapersSupported: Bool,
-        developerModeEnabled: Bool
+        developerModeEnabled: Bool,
+        isSignedIn: Bool
     ) {
         self.selectedSections = selectedSections
         self.wallpapersSupported = wallpapersSupported
         self.developerModeEnabled = developerModeEnabled
+        self.isSignedIn = isSignedIn
     }
 
     var visibleSections: [AppSection] {
-        // Original Compass bottom bar: Home, Tools, Profile, Support. Files,
-        // Search, Cleaner, Backup and the other utilities live in Tools.
-        [.home, .tools, .profile, .support]
+        // Original Compass bottom bar. Signed out: Home, Profile, Support.
+        // Signed in: Home, Tools, Profile, Support. Files, Search, Cleaner,
+        // Backup and the other utilities live in Tools.
+        if isSignedIn {
+            return [.home, .tools, .profile, .support]
+        }
+        return [.home, .profile, .support]
     }
 
     func isVisible(_ section: AppSection) -> Bool {

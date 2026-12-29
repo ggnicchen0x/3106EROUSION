@@ -2957,3 +2957,24 @@
 "repository.phase_verifying" = "Đang kiểm tra…";
 "repository.phase_importing" = "Đang nhập…";
 "repository.phase_cancelled" = "Đã hủy";
+
+/* Original Compass profile and tool-category strings */
+"account.default_name" = "Người dùng Compass";
+"account.expiry" = "Hạn dùng";
+"account.active" = "Hoạt động";
+"account.key" = "Mã";
+"account.licensed" = "Đã cấp phép";
+"account.lifetime" = "Vĩnh viễn";
+"account.welcome" = "Chào mừng đến Compass";
+"account.name_prompt" = "Nhập tên để cá nhân hóa hồ sơ.";
+"account.name_placeholder" = "Tên của bạn";
+"account.skip" = "Bỏ qua";
+"account.save" = "Lưu";
+"account.login_failed" = "Đăng nhập thất bại";
+"account.unknown_error" = "Đã xảy ra lỗi không xác định.";
+"tools.cat.all" = "Tất cả";
+"tools.cat.device" = "Thiết bị";
+"tools.cat.apps" = "Ứng dụng";
+"tools.cat.data" = "Dữ liệu";
+"tools.cat.toolbox" = "Hộp công cụ";
+"tools.cat.about" = "Giới thiệu";

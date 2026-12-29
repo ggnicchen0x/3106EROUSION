@@ -2922,3 +2922,24 @@
 "repository.phase_verifying" = "검증 중…";
 "repository.phase_importing" = "가져오는 중…";
 "repository.phase_cancelled" = "취소됨";
+
+/* Original Compass profile and tool-category strings */
+"account.default_name" = "Compass 사용자";
+"account.expiry" = "만료";
+"account.active" = "활성";
+"account.key" = "키";
+"account.licensed" = "라이선스됨";
+"account.lifetime" = "평생";
+"account.welcome" = "Compass에 오신 것을 환영합니다";
+"account.name_prompt" = "프로필을 개인화할 이름을 입력하세요.";
+"account.name_placeholder" = "이름";
+"account.skip" = "건너뛰기";
+"account.save" = "저장";
+"account.login_failed" = "로그인 실패";
+"account.unknown_error" = "알 수 없는 오류가 발생했습니다.";
+"tools.cat.all" = "전체";
+"tools.cat.device" = "기기";
+"tools.cat.apps" = "앱";
+"tools.cat.data" = "데이터";
+"tools.cat.toolbox" = "도구함";
+"tools.cat.about" = "정보";
